@@ -18,7 +18,7 @@ F1 Divide(member, n): Split a member into n equal segments by adding n − 1 nod
    2. Add the nodes p_i = a + (i/n)(b − a) for i = 1 … n − 1.
    3. Replace a–b by the n short members a–p_1, …, p_(n−1)–b.
    Grasshopper: Divide Curve. Equilibrium: Kept: the new nodes are straight-through joints. Putting loads on them is part of the next step.
-   Values used so far: n: ? ×3, 8
+   Values used so far: n: 2, ? ×3, 8
 F2 Move(nodes, vector): Translate the chosen nodes; the members attached to them follow.
    1. Pick the nodes S.
    2. Move each node p in S to p + v.
@@ -104,7 +104,7 @@ Materialize: from the last diagram to the built case (material, sections, joints
 ## HSBC Main Building, 1985
 P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
-HS1 = Extend(tip, −Z, to ground) on P2   # Umbrella
+HS1 = Divide(base, n=2) → Extend(tip, −Z, to ground) on P2   # Umbrella
 HS2 = Array(X, n=2) on HS1   # Twin umbrellas
 HS3 = Extend(corners, −Z, d=?) on HS2   # Hung floors
 HS4 = Scale(s=?) on HS3   # Scaled tier
@@ -115,7 +115,7 @@ CASE = Materialize on HS6   # HSBC Main Building, 1985
 ## Millau Viaduct, 2004
 P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
-HS1 = Extend(tip, −Z, to ground) on P2   # Umbrella
+HS1 = Divide(base, n=2) → Extend(tip, −Z, to ground) on P2   # Umbrella
 MI1 = Divide(base, n=?) → Connect(mast, base nodes) on HS1   # Cable fan
 MI2 = Extend(mast, −Z, d=?) on MI1   # Tall pylon
 MI3 = Array(X, n=7) on MI2   # Seven pylons
@@ -196,23 +196,6 @@ SO2 = Rotate(Y, θ=?; gravity) on MA3   # Sloped beam string
 SO3 = Superpose(SO1, SO2) on SO2, SO1   # Truss on a slope
 CASE = Materialize on SO3   # Sofiero Footbridge, 2018
 
-## Winterthur station square roof, 2013
-P1 = Triangular arch   # 2D prototype
-P2 = FlipLoad() on P1   # Triangular tent
-P3 = Rotate(Y, θ=180°) on P1   # Triangular V-strut
-P4 = FlipLoad() on P3   # Triangular cable
-P4 += Rotate(Y, θ=180°) on P2
-T2 = Truncate(tip, t=0.5) on P3   # Arch-cable inverted
-WI0 = Move(one corner, −X, d=?) → Extend(corner, −Z, to ground) on P3   # Back-stayed cantilever
-WI1 = Scale(sx=?, sz=?) on T2   # Flat trapezoid
-WI2 = Extend(base, −Z, to ground) on WI1   # Canopy on posts
-WI3 = PolarArray(Z, n=4) on WI2   # Four-way canopy
-WI4 = Intent(use: room to wait for the bus) ≈ Move(one side, +X, d=?) on WI3   # Stretched, tied down [intent]
-WI4 += Superpose(canopy, tie-down) on WI0 [stabilize]
-WI5 = Superpose(canopy, P4; tie-down) on WI4, P4   # Tie-down added [stabilize]
-WI6 = Extend(post, −Z, to ground) → Connect(ties) on WI5   # Braced canopy [stabilize]
-CASE = Materialize on WI6   # Winterthur station square roof, 2013
-
 ## Chiasso shed (Robert Maillart), 1924
 P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
@@ -230,6 +213,23 @@ MA5 = Superpose(MA4, MA2 ×2) on MA4, MA2   # Lens on Y-columns
 MA6 = Array(Y, n=?) on MA5   # Bays in 3D
 CASE = Materialize on MA6   # Chiasso shed (Robert Maillart), 1924
 
+## Winterthur station square roof, 2013
+P1 = Triangular arch   # 2D prototype
+P2 = FlipLoad() on P1   # Triangular tent
+P3 = Rotate(Y, θ=180°) on P1   # Triangular V-strut
+P4 = FlipLoad() on P3   # Triangular cable
+P4 += Rotate(Y, θ=180°) on P2
+T2 = Truncate(tip, t=0.5) on P3   # Arch-cable inverted
+WI0 = Move(one corner, −X, d=?) → Extend(corner, −Z, to ground) on P3   # Back-stayed cantilever
+WI1 = Scale(sx=?, sz=?) on T2   # Flat trapezoid
+WI2 = Extend(base, −Z, to ground) on WI1   # Canopy on posts
+WI3 = PolarArray(Z, n=4) on WI2   # Four-way canopy
+WI4 = Intent(use: room to wait for the bus) ≈ Move(one side, +X, d=?) on WI3   # Stretched, tied down [intent]
+WI4 += Superpose(canopy, tie-down) on WI0 [stabilize]
+WI5 = Superpose(canopy, P4; tie-down) on WI4, P4   # Tie-down added [stabilize]
+WI6 = Extend(post, −Z, to ground) → Connect(ties) on WI5   # Braced canopy [stabilize]
+CASE = Materialize on WI6   # Winterthur station square roof, 2013
+
 ## Notes on the links
 P1 → P2: FlipLoad(). Reverse the apex load: the sides change from compression to tension and the tie becomes a strut.
 P3 → P4: FlipLoad(). Reverse the loads: the V's sides change from compression to tension and the top tie becomes a strut.
@@ -240,7 +240,7 @@ P3 → T2: Truncate(tip, t=0.5). Cut the bottom tip at the midpoints of the two 
 P1 → SP1: Remove(tie). Drop the tie: the two bars stay in compression and the supports now take the horizontal thrust.
 SP1 → SP2: Rotate(bar, Y, θ=?; gravity). Turn one bar about the apex while the load stays vertical. Fill θ (about 30° and 60° in your sketch). At the larger angle the turned bar changes to tension.
 SP2 → SP3: Array(X, n=?, d<w) → Superpose(). Struts in a row, spaced closer than their width so they overlap between two lines (n = 5 in your sketch).
-P2 → HS1: Extend(tip, −Z, to ground). Drop a mast from the apex to the ground. It carries the apex reaction in compression; the base corners now hang loads.
+P2 → HS1: Divide(base, n=2) → Extend(tip, −Z, to ground). Divide the base at its midpoint, then drop a mast from the apex through that new node to the ground. The mast carries the apex reaction in compression; the base corners now hang loads.
 P3 → ST1: Divide(top, n=?) → Connect(tip, top nodes). Divide the top tie and join each load point to the tip with its own bar (n = 6 in your sketch; the middle point carries no load).
 ST1 → ST2: Branch(tip, k=3, pairs, t=?). Gather the bars in three symmetric pairs; each pair meets the vertical axis at its own height t, so a trunk grows from the tip.
 P1 → KB1: Rotate(Z, θ=90°). Copy the triangle from plane N into plane M, turned 90° about the vertical axis.
@@ -288,7 +288,7 @@ T3 → IG3: Mirror(XY, copy) → Superpose(). Reflect the arch below the tie and
 T3 → MA3: Mirror(XY). Hooke's inversion ("flip"): the arch hangs as a cable under a strut, which is the beam string MA3.
 P2 → IG1: Extend(base, −Z, d=?). Stand the tent on legs from its two base corners.
 IG5 → IG6: Intent(form: curved cables) ≈ Move(cable nodes, d=?; curve). Architectural intent: the straight tension cables become curves. Nearest function: move each cable's inner nodes off the straight line by a sag d.
-HS1 → IG1: Related, not a step: IG1 uses the same Extend as HS1, at the base corners instead of the tip.
+HS1 → IG1: Related, not a step. HS1 and IG1 both start from P2 with Extend, and differ by one function: HS1 first divides the base (a node at its midpoint) and extends the tip through it as a mast; IG1 extends the two base corners as legs.
 MA5 → MA6: Array(Y, n=?). Repeat the frame along the shed. Fill the number of bays.
 SP3 → SP4a: Rotate(bars, Y, θ=?; gravity). One face of the box: the band with its bars turned to this face's angles while the loads stay vertical. Fill θ for this face.
 SP3 → SP4b: Rotate(bars, Y, θ=?; gravity). One face of the box: the band with its bars turned to this face's angles while the loads stay vertical. Fill θ for this face.
@@ -313,4 +313,5 @@ IG1 → IG2: Array(Y, n=?) → Scale(s=?). Repeat the frame along the spine, eac
 MI2 → MI3: Array(X, n=7). Repeat the pylon seven times along the deck: the Millau Viaduct has seven piers.
 P4 → WI5: Superpose(canopy, P4; tie-down). Stabilize: the tension triangle of P4 used as the canopy's tie-down.
 T3a → T3: Connect(hangers). Hang the tie from the arch at every node: the tied arch, which is the arch-cable.
+ST2 → ST3: Two variants of the same step on ST1: Branch with k=3 (pairs on a trunk, ST2) or k=2 (left and right halves, ST3). Stuttgart Airport uses ST3; ST2 shows the link to the Millau cable fan.
 ```
