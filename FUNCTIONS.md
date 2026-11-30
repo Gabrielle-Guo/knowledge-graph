@@ -121,19 +121,6 @@ MI2 = Extend(mast, −Z, d=?) on MI1   # Tall pylon
 MI3 = Array(X, n=7) on MI2   # Seven pylons
 CASE = Materialize on MI3   # Millau Viaduct, 2004
 
-## Khudi Bari, 2020
-P1 = Triangular arch   # 2D prototype
-KB1 = Rotate(Z, θ=90°) on P1   # Triangle turned 90°
-KB4 = Rotate(Z, θ=90°) → Array(X, n=2) on P1   # Twin frames
-KB2 = Superpose(P1, KB1; cross) on KB1   # Crossed triangles
-KB5 = Rotate(frames, X, θ=±?) → Connect(pairs) on KB4   # Linked leaning frames
-KB6 = Move(top nodes, d=?) on KB5   # Subsystem 2
-KB3 = Remove(cross ties) → Connect(ring) on KB2   # Subsystem 1
-KB3 += Superpose(S1, S2) on KB6
-KB7 = Rotate(X, θ=?) on KB6   # Subsystem 3
-KB8 = Superpose(S1, S2, S3) on KB3, KB6, KB7   # Combined frame
-CASE = Materialize on KB8   # Khudi Bari, 2020
-
 ## Serpentine Gallery Pavilion, 2002
 P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
@@ -148,6 +135,19 @@ SP4c = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall C
 SP4d = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall D
 SP5 = Superpose(walls ×4, roof; box) on SP4b, SP4c, SP4d, SP4e, SP4a   # Folded lattice box
 CASE = Materialize on SP5   # Serpentine Gallery Pavilion, 2002
+
+## Khudi Bari, 2020
+P1 = Triangular arch   # 2D prototype
+KB1 = Rotate(Z, θ=90°) on P1   # Triangle turned 90°
+KB4 = Rotate(Z, θ=90°) → Array(X, n=2) on P1   # Twin frames
+KB2 = Superpose(P1, KB1; cross) on KB1   # Crossed triangles
+KB5 = Rotate(frames, X, θ=±?) → Connect(pairs) on KB4   # Linked leaning frames
+KB6 = Move(top nodes, d=?) on KB5   # Subsystem 2
+KB3 = Remove(cross ties) → Connect(ring) on KB2   # Subsystem 1
+KB3 += Superpose(S1, S2) on KB6
+KB7 = Rotate(X, θ=?) on KB6   # Subsystem 3
+KB8 = Superpose(S1, S2, S3) on KB3, KB6, KB7   # Combined frame
+CASE = Materialize on KB8   # Khudi Bari, 2020
 
 ## Stuttgart Airport terminal, 1991
 P1 = Triangular arch   # 2D prototype
@@ -196,23 +196,6 @@ SO2 = Rotate(Y, θ=?; gravity) on MA3   # Sloped beam string
 SO3 = Superpose(SO1, SO2) on SO2, SO1   # Truss on a slope
 CASE = Materialize on SO3   # Sofiero Footbridge, 2018
 
-## Chiasso shed (Robert Maillart), 1924
-P1 = Triangular arch   # 2D prototype
-P2 = FlipLoad() on P1   # Triangular tent
-P3 = Rotate(Y, θ=180°) on P1   # Triangular V-strut
-T3a = Divide(sides, n=?) → Move(nodes, +Z; parabola) on P1   # Parabolic arch [diagram to draw]
-MA1 = Extend(tip, −Z, to ground) on P3   # Y-column
-P4 = FlipLoad() on P3   # Triangular cable
-P4 += Rotate(Y, θ=180°) on P2
-T3 = Connect(hangers) on T3a   # Arch-cable tied arch
-MA2 = Move(one corner, −Z, d=?) on MA1   # Tilted Y-column
-MA3 = Divide(top & cable, n=8) → Connect(posts) on P4   # Beam string
-MA3 += Mirror(XY) on T3
-MA4 = Scale(middle post, sz=?) on MA3   # Lens truss
-MA5 = Superpose(MA4, MA2 ×2) on MA4, MA2   # Lens on Y-columns
-MA6 = Array(Y, n=?) on MA5   # Bays in 3D
-CASE = Materialize on MA6   # Chiasso shed (Robert Maillart), 1924
-
 ## Winterthur station square roof, 2013
 P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
@@ -229,6 +212,23 @@ WI4 += Superpose(canopy, tie-down) on WI0 [stabilize]
 WI5 = Superpose(canopy, P4; tie-down) on WI4, P4   # Tie-down added [stabilize]
 WI6 = Extend(post, −Z, to ground) → Connect(ties) on WI5   # Braced canopy [stabilize]
 CASE = Materialize on WI6   # Winterthur station square roof, 2013
+
+## Chiasso shed (Robert Maillart), 1924
+P1 = Triangular arch   # 2D prototype
+P2 = FlipLoad() on P1   # Triangular tent
+P3 = Rotate(Y, θ=180°) on P1   # Triangular V-strut
+T3a = Divide(sides, n=?) → Move(nodes, +Z; parabola) on P1   # Parabolic arch [diagram to draw]
+MA1 = Extend(tip, −Z, to ground) on P3   # Y-column
+P4 = FlipLoad() on P3   # Triangular cable
+P4 += Rotate(Y, θ=180°) on P2
+T3 = Connect(hangers) on T3a   # Arch-cable tied arch
+MA2 = Move(one corner, −Z, d=?) on MA1   # Tilted Y-column
+MA3 = Divide(top & cable, n=8) → Connect(posts) on P4   # Beam string
+MA3 += Mirror(XY) on T3
+MA4 = Scale(middle post, sz=?) on MA3   # Lens truss
+MA5 = Superpose(MA4, MA2 ×2) on MA4, MA2   # Lens on Y-columns
+MA6 = Array(Y, n=?) on MA5   # Bays in 3D
+CASE = Materialize on MA6   # Chiasso shed (Robert Maillart), 1924
 
 ## Notes on the links
 P1 → P2: FlipLoad(). Reverse the apex load: the sides change from compression to tension and the tie becomes a strut.
