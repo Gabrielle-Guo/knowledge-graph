@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T02:20:00.000Z",
+ "savedAt": "2026-11-30T02:30:00.000Z",
  "board": {
   "w": 2761,
   "h": 1957
@@ -158,7 +158,7 @@
    "t": "ib",
    "r": 42,
    "glyph": "AR",
-   "label": "Rotated\nstruts",
+   "label": "Split apex",
    "img": {
     "src": "data:image/png;base64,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",
     "z": 1,
@@ -168,7 +168,7 @@
     "ar": 2.5
    },
    "code": "SP2",
-   "note": "One bar turned about the apex while the load stays vertical: at the largest angle that bar turns to tension.",
+   "note": "SP1 with its apex split in two; each bar end moved its own way (the bars cross instead of meeting).",
    "cap": true
   },
   {
@@ -1656,11 +1656,11 @@
    "a": "nmww4e1boip",
    "b": "nmww4ekvtbl",
    "k": "tr",
-   "l": "Rotate(bar, Y, θ=?; gravity)",
+   "l": "Split(tip, k=2) → Move(a, d1=?; b, d2=?)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Turn one bar about the apex while the load stays vertical. Fill θ (about 30° and 60° in your sketch). At the larger angle the turned bar changes to tension."
+   "note": "Split the apex into two nodes, a and b, one bar each, with the load shared; then move each end its own way. The bars no longer meet at one point, as in the Serpentine band. Turning one bar is the special case where only one end moves."
   },
   {
    "id": "emww4huuk4l",
@@ -1829,11 +1829,11 @@
    "a": "nmww53twh5w",
    "b": "nmww55fazqx",
    "k": "tr",
-   "l": "Superpose(S1, S2, S3)",
+   "l": "Orient(S2, ?→?, ?→?) → Superpose(S1, S2, S3)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Overlay the three subsystems in one frame; shared nodes add their forces."
+   "note": "Place Subsystem 2 on Subsystem 1 by two matching nodes, then merge. Fill the node pairs."
   },
   {
    "id": "emww5986kx5",
@@ -1981,11 +1981,11 @@
    "a": "nmww5ppfzmk",
    "b": "nmww5pojq8a",
    "k": "tr",
-   "l": "Superpose(MA4, MA2 ×2)",
+   "l": "Orient(MA2, top corner→?, foot→?) → Superpose(MA4, MA2 ×2)",
    "ar": "end",
    "bend": -0.6,
    "lp": 0.5,
-   "note": "Set the lens truss on two tilted Y-columns; they share the end nodes."
+   "note": "Place each tilted Y-column under one end of the lens truss (its top corner on the lens end), then merge. Fill the target nodes."
   },
   {
    "id": "erest56",
@@ -2145,11 +2145,11 @@
    "a": "nmwx83ifivd",
    "b": "nmww55fazqx",
    "k": "tr",
-   "l": "Superpose(S1, S2, S3)",
+   "l": "Orient(S3, ?→?, ?→?) → Superpose(S1, S2, S3)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Overlay the three subsystems in one frame; shared nodes add their forces."
+   "note": "Place Subsystem 3 on the frame by two matching nodes, then merge. Fill the node pairs."
   },
   {
    "id": "emwx8sqh5dc",
@@ -2182,7 +2182,7 @@
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Stabilize: after the stretch the form and force diagrams no longer close, so a tension triangle from P4 is added as a tie-down.",
+   "note": "The canopy receives the placed tension triangle from P4; nodes that now coincide are merged and their forces added.",
    "stage": "stabilize"
   },
   {
@@ -2375,44 +2375,44 @@
    "a": "nmwx9w42rxl",
    "b": "nmww4enjdiw",
    "k": "tr",
-   "l": "Superpose(walls ×4, roof; box)",
+   "l": "Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box)",
    "ar": "end",
    "bend": 0.6,
    "lp": 0.5,
-   "note": "Fold the four walls round the square plan and put the crossed frames on top as the roof."
+   "note": "Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box."
   },
   {
    "id": "emwxa5wmyf4",
    "a": "nmwx9w1iyzr",
    "b": "nmww4enjdiw",
    "k": "tr",
-   "l": "Superpose(walls ×4, roof; box)",
+   "l": "Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Fold the four walls round the square plan and put the crossed frames on top as the roof."
+   "note": "Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box."
   },
   {
    "id": "emwxa5xamtk",
    "a": "nmwx9w0ak9n",
    "b": "nmww4enjdiw",
    "k": "tr",
-   "l": "Superpose(walls ×4, roof; box)",
+   "l": "Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box)",
    "ar": "end",
    "bend": -0.6,
    "lp": 0.5,
-   "note": "Fold the four walls round the square plan and put the crossed frames on top as the roof."
+   "note": "Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box."
   },
   {
    "id": "emwxa5xxtju",
    "a": "nmwx6nmgeec",
    "b": "nmww4enjdiw",
    "k": "tr",
-   "l": "Superpose(walls ×4, roof; box)",
+   "l": "Orient(roof, corners→wall tops) → Superpose(walls ×4, roof; box)",
    "ar": "end",
    "bend": -0.6,
    "lp": 0.5,
-   "note": "Fold the four walls round the square plan and put the crossed frames on top as the roof."
+   "note": "Place the crossed frames on top of the four walls, corners on the wall tops, then merge into the box."
   },
   {
    "id": "emwxazkmppq",
@@ -2440,11 +2440,11 @@
    "a": "nmwxb4oibfh",
    "b": "nmwxaz24kls",
    "k": "tr",
-   "l": "Superpose(SO1, SO2)",
+   "l": "Orient(SO1, first→?, last→?) → Superpose(SO1, SO2)",
    "ar": "end",
    "bend": 0.49,
    "lp": 0.5,
-   "note": "The graded triangles become the web of the sloped beam string."
+   "note": "Place the graded triangles between the chords of the sloped beam string: first triangle at the low end, last at the high end. Then merge as its web."
   },
   {
    "id": "emwxb54y9zl",
@@ -2473,22 +2473,22 @@
    "a": "nmwx9w2zaln",
    "b": "nmww4enjdiw",
    "k": "tr",
-   "l": "Superpose(walls ×4, roof; box)",
+   "l": "Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Fold the four walls round the square plan and put the crossed frames on top as the roof."
+   "note": "Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box."
   },
   {
    "id": "emwxb9e3sto",
    "a": "nmwxb8yao6d",
    "b": "nmwx8s0czhs",
    "k": "tr",
-   "l": "Superpose(canopy, tie-down)",
+   "l": "Orient(WI0, post foot→?, tie foot→?) → Superpose(tie-down)",
    "ar": "end",
    "bend": 0.58,
    "lp": 0.5,
-   "note": "Stabilize: the stretched canopy is tied down with the back-stayed cantilever WI0.",
+   "note": "Place the back-stayed cantilever by its nodes: its post foot on the canopy's post foot, its tie foot under the short-side corner. Then merge it into the canopy. Fill the two target nodes.",
    "stage": "stabilize"
   },
   {
@@ -2529,11 +2529,11 @@
    "a": "nmwxbfm2s3d",
    "b": "nmwx9b496hd",
    "k": "tr",
-   "l": "Superpose(spine frames, cable net)",
+   "l": "Orient(net, end→?, end→?) → Superpose(spine frames, cable net)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "Put the frames along the spine and the cable net into one roof."
+   "note": "Place the cable net so its two ends land on the ends of the spine, then merge it with the frames along the spine."
   },
   {
    "id": "emwxblsouvm",
@@ -2565,8 +2565,8 @@
    "a": "nmww4dbm7a3",
    "b": "nmwx8s0ntyv",
    "k": "tr",
-   "l": "Superpose(canopy, P4; tie-down)",
-   "note": "Stabilize: the tension triangle of P4 used as the canopy's tie-down.",
+   "l": "Orient(P4, top-left→?, tip→?) → Superpose(tie-down)",
+   "note": "Place P4 by its nodes first: its top-left corner lands on the canopy node to hold down, its tip on the ground anchor. Then merge: the tension triangle becomes the tie-down. Fill the two target nodes.",
    "stage": "stabilize"
   },
   {
@@ -2841,8 +2841,42 @@
     "gh": "—",
     "eq": "re-check",
     "eqNote": "Always re-check. An intent step usually breaks equilibrium, so it is followed by stabilize steps that add supports or ties."
+   },
+   {
+    "id": "F16",
+    "name": "Split",
+    "sig": "Split(node, k)",
+    "color": "#0369a1",
+    "group": "Nodes and members",
+    "def": "Turn one node into k nodes at the same place, each keeping some of its members, so they can move apart.",
+    "steps": [
+     "Pick the node v and group its members (k = 2: one bar each).",
+     "Make k copies of v at the same place and name them a, b, …",
+     "Re-attach each group of members to its own copy.",
+     "Share the load or support at v among the copies (equally unless stated)."
+    ],
+    "gh": "Duplicate point (Explode + list items)",
+    "eq": "re-check",
+    "eqNote": "Re-check: the copies no longer pass force between the members, so each member needs its own support or a new connection elsewhere."
+   },
+   {
+    "id": "F17",
+    "name": "Orient",
+    "sig": "Orient(part, a→A, b→B)",
+    "color": "#a16207",
+    "group": "Copies and combination",
+    "def": "Place a part on a target by matching two of its nodes to two target nodes: it moves, turns and scales in one step.",
+    "steps": [
+     "Name two nodes of the part (a, b) and the two target nodes they must land on (A, B).",
+     "Move the part so a lands on A.",
+     "Turn it about A, and scale it by |AB| / |ab|, so b lands on B.",
+     "Loads turn with the part; write gravity if they must stay vertical."
+    ],
+    "gh": "Orient (plane to plane) / Align by 2 points",
+    "eq": "kept",
+    "eqNote": "Kept for the part itself (a rigid move plus a uniform scale; forces scale with its size). Orient only places the part: the Superpose that follows merges nodes and needs the re-check."
    }
   ],
-  "rules": "Corner nodes of the 2D prototype are the starting points. A new point is made either between two existing nodes (a fraction t along a member, 0 to 1; t = 0.5 is the midpoint) or beyond a node (along a direction until a stop: ground, a length L, or a member). Whole-diagram moves (Rotate, Scale, Mirror) shift every node together. Name every numeric parameter (n=, t=, θ=, d=, s=). Write ? for a value still to fill and ≈ for a measured value. Keep one or two functions per link. Every pipeline runs in stages: geometry (exact rule values) → intent (Intent(type: goal) ≈ Function(values)) → stabilize (after an intent step the form and force diagrams may no longer close, so supports or ties are added, often taken from an original type) → Materialize."
+  "rules": "Corner nodes of the 2D prototype are the starting points. A new point is made either between two existing nodes (a fraction t along a member, 0 to 1; t = 0.5 is the midpoint) or beyond a node (along a direction until a stop: ground, a length L, or a member). Whole-diagram moves (Rotate, Scale, Mirror) shift every node together. Name every numeric parameter (n=, t=, θ=, d=, s=). Write ? for a value still to fill and ≈ for a measured value. Keep one or two functions per link. To combine parts drawn in different places, first place each part with Orient (two node pairs), then Superpose; to let the members at a node move apart, Split the node first, then Move its copies. Every pipeline runs in stages: geometry (exact rule values) → intent (Intent(type: goal) ≈ Function(values)) → stabilize (after an intent step the form and force diagrams may no longer close, so supports or ties are added, often taken from an original type) → Materialize."
  }
 }

@@ -10,7 +10,7 @@ Every transformation link in `knowledge-graph.json` is written as calls to a sma
 ```text
 Axes: X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. 'tip' is the single corner opposite the two supports or loads; 'top', 'base', 'legs', 'ring', 'twigs' name the other parts.
 
-Rules: Corner nodes of the 2D prototype are the starting points. A new point is made either between two existing nodes (a fraction t along a member, 0 to 1; t = 0.5 is the midpoint) or beyond a node (along a direction until a stop: ground, a length L, or a member). Whole-diagram moves (Rotate, Scale, Mirror) shift every node together. Name every numeric parameter (n=, t=, θ=, d=, s=). Write ? for a value still to fill and ≈ for a measured value. Keep one or two functions per link. Every pipeline runs in stages: geometry (exact rule values) → intent (Intent(type: goal) ≈ Function(values)) → stabilize (after an intent step the form and force diagrams may no longer close, so supports or ties are added, often taken from an original type) → Materialize.
+Rules: Corner nodes of the 2D prototype are the starting points. A new point is made either between two existing nodes (a fraction t along a member, 0 to 1; t = 0.5 is the midpoint) or beyond a node (along a direction until a stop: ground, a length L, or a member). Whole-diagram moves (Rotate, Scale, Mirror) shift every node together. Name every numeric parameter (n=, t=, θ=, d=, s=). Write ? for a value still to fill and ≈ for a measured value. Keep one or two functions per link. To combine parts drawn in different places, first place each part with Orient (two node pairs), then Superpose; to let the members at a node move apart, Split the node first, then Move its copies. Every pipeline runs in stages: geometry (exact rule values) → intent (Intent(type: goal) ≈ Function(values)) → stabilize (after an intent step the form and force diagrams may no longer close, so supports or ties are added, often taken from an original type) → Materialize.
 
 ## Functions
 F1 Divide(member, n): Split a member into n equal segments by adding n − 1 nodes on it.
@@ -24,7 +24,7 @@ F2 Move(nodes, vector): Translate the chosen nodes; the members attached to them
    2. Move each node p in S to p + v.
    3. Members keep their end nodes, so they stretch and turn.
    Grasshopper: Move. Equilibrium: Re-check: member directions change, so the forces change, and a C member can turn into T.
-   Values used so far: d: ? ×5
+   Values used so far: d1: ? · d2: ? · d: ? ×5
 F3 Truncate(node, t): Cut a corner: replace node v by two nodes on its two members and join them with a new member.
    1. Pick the corner v and its two members v–a and v–b.
    2. Mark the points at fraction t from v: v1 = v + t(a − v), v2 = v + t(b − v). With t = 0.5 they are the midpoints of the two sides.
@@ -66,7 +66,7 @@ F9 Rotate(axis, θ, loads): Turn the diagram, or the part named first, about an 
    2. Rotate the nodes about the axis.
    3. Loads turn with the shape by default; write 'gravity' when they stay vertical.
    Grasshopper: Rotate / Rotate Axis / Rotate 3D. Equilibrium: Kept when the loads turn too (a rigid motion): every force is unchanged. With 'gravity' the loads keep pointing down, so re-check — a bar can switch from C to T.
-   Values used so far: θ: 180° ×2, ? ×8, 90° ×3, ±? ×2
+   Values used so far: θ: 180° ×2, 90° ×3, ±? ×2, ? ×7
 F10 Mirror(plane): Reflect the diagram in a plane.
    1. Pick the plane (vertical YZ, or horizontal XY).
    2. Reflect every node in it.
@@ -99,6 +99,19 @@ F15 Intent(type: goal) ≈ f(…): A step driven by an architectural purpose tha
    3. Write ≈ and the nearest function call with its values, e.g. ≈ Move(one side, +X, d=?).
    4. Give the intent its own link, at the step where the decision is made; draw the result and re-check it.
    Grasshopper: —. Equilibrium: Always re-check. An intent step usually breaks equilibrium, so it is followed by stabilize steps that add supports or ties.
+F16 Split(node, k): Turn one node into k nodes at the same place, each keeping some of its members, so they can move apart.
+   1. Pick the node v and group its members (k = 2: one bar each).
+   2. Make k copies of v at the same place and name them a, b, …
+   3. Re-attach each group of members to its own copy.
+   4. Share the load or support at v among the copies (equally unless stated).
+   Grasshopper: Duplicate point (Explode + list items). Equilibrium: Re-check: the copies no longer pass force between the members, so each member needs its own support or a new connection elsewhere.
+   Values used so far: k: 2
+F17 Orient(part, a→A, b→B): Place a part on a target by matching two of its nodes to two target nodes: it moves, turns and scales in one step.
+   1. Name two nodes of the part (a, b) and the two target nodes they must land on (A, B).
+   2. Move the part so a lands on A.
+   3. Turn it about A, and scale it by |AB| / |ab|, so b lands on B.
+   4. Loads turn with the part; write gravity if they must stay vertical.
+   Grasshopper: Orient (plane to plane) / Align by 2 points. Equilibrium: Kept for the part itself (a rigid move plus a uniform scale; forces scale with its size). Orient only places the part: the Superpose that follows merges nodes and needs the re-check.
 Materialize: from the last diagram to the built case (material, sections, joints). Not a geometric function.
 
 ## HSBC Main Building, 1985
@@ -126,14 +139,15 @@ P1 = Triangular arch   # 2D prototype
 P2 = FlipLoad() on P1   # Triangular tent
 SP1 = Remove(tie) on P1   # Two-bar strut
 IG1 = Extend(base, −Z, d=?) on P2   # Tent on legs
-SP2 = Rotate(bar, Y, θ=?; gravity) on SP1   # Rotated struts
+SP2 = Split(tip, k=2) → Move(a, d1=?; b, d2=?) on SP1   # Split apex
 SP3 = Array(X, n=?, d<w) → Superpose() on SP2   # Overlapping band
 SP4e = Rotate(Z, θ=90°) → Superpose(cross) on IG1   # Crossed frames
 SP4a = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall A
 SP4b = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall B
 SP4c = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall C
 SP4d = Rotate(bars, Y, θ=?; gravity) on SP3   # Wall D
-SP5 = Superpose(walls ×4, roof; box) on SP4b, SP4c, SP4d, SP4e, SP4a   # Folded lattice box
+SP5 = Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box) on SP4b, SP4c, SP4d, SP4a   # Folded lattice box
+SP5 += Orient(roof, corners→wall tops) → Superpose(walls ×4, roof; box) on SP4e
 CASE = Materialize on SP5   # Serpentine Gallery Pavilion, 2002
 
 ## Khudi Bari, 2020
@@ -146,7 +160,9 @@ KB6 = Move(top nodes, d=?) on KB5   # Subsystem 2
 KB3 = Remove(cross ties) → Connect(ring) on KB2   # Subsystem 1
 KB3 += Superpose(S1, S2) on KB6
 KB7 = Rotate(X, θ=?) on KB6   # Subsystem 3
-KB8 = Superpose(S1, S2, S3) on KB3, KB6, KB7   # Combined frame
+KB8 = Superpose(S1, S2, S3) on KB3   # Combined frame
+KB8 += Orient(S2, ?→?, ?→?) → Superpose(S1, S2, S3) on KB6
+KB8 += Orient(S3, ?→?, ?→?) → Superpose(S1, S2, S3) on KB7
 CASE = Materialize on KB8   # Khudi Bari, 2020
 
 ## Stuttgart Airport terminal, 1991
@@ -167,7 +183,8 @@ T3 = Connect(hangers) on T3a   # Arch-cable tied arch
 IG2 = Array(Y, n=?) → Scale(s=?) on IG1   # Frames along the spine
 IG3 = Mirror(XY, copy) → Superpose() on T3   # Lens of two arches
 IG4 = Rotate(frames, X, θ=±?) on IG3   # Arches turned apart
-IG5 = Superpose(spine frames, cable net) on IG2, IG4   # Spine and cable net
+IG5 = Superpose(spine frames, cable net) on IG2   # Spine and cable net
+IG5 += Orient(net, end→?, end→?) → Superpose(spine frames, cable net) on IG4
 IG6 = Intent(form: curved cables) ≈ Move(cable nodes, d=?; curve) on IG5   # Adjusted roof [intent]
 CASE = Materialize on IG6   # David S. Ingalls Rink, 1958
 
@@ -193,7 +210,8 @@ MA3 = Divide(top & cable, n=8) → Connect(posts) on P4   # Beam string
 MA3 += Mirror(XY) on T3
 SO1 = Array(X, n=?) → Scale(s=?) on P4   # Graded triangles
 SO2 = Rotate(Y, θ=?; gravity) on MA3   # Sloped beam string
-SO3 = Superpose(SO1, SO2) on SO2, SO1   # Truss on a slope
+SO3 = Superpose(SO1, SO2) on SO2   # Truss on a slope
+SO3 += Orient(SO1, first→?, last→?) → Superpose(SO1, SO2) on SO1
 CASE = Materialize on SO3   # Sofiero Footbridge, 2018
 
 ## Winterthur station square roof, 2013
@@ -208,8 +226,9 @@ WI1 = Scale(sx=?, sz=?) on T2   # Flat trapezoid
 WI2 = Extend(base, −Z, to ground) on WI1   # Canopy on posts
 WI3 = PolarArray(Z, n=4) on WI2   # Four-way canopy
 WI4 = Intent(use: room to wait for the bus) ≈ Move(one side, +X, d=?) on WI3   # Stretched, tied down [intent]
-WI4 += Superpose(canopy, tie-down) on WI0 [stabilize]
-WI5 = Superpose(canopy, P4; tie-down) on WI4, P4   # Tie-down added [stabilize]
+WI4 += Orient(WI0, post foot→?, tie foot→?) → Superpose(tie-down) on WI0 [stabilize]
+WI5 = Superpose(canopy, P4; tie-down) on WI4   # Tie-down added [stabilize]
+WI5 += Orient(P4, top-left→?, tip→?) → Superpose(tie-down) on P4 [stabilize]
 WI6 = Extend(post, −Z, to ground) → Connect(ties) on WI5   # Braced canopy [stabilize]
 CASE = Materialize on WI6   # Winterthur station square roof, 2013
 
@@ -226,7 +245,8 @@ MA2 = Move(one corner, −Z, d=?) on MA1   # Tilted Y-column
 MA3 = Divide(top & cable, n=8) → Connect(posts) on P4   # Beam string
 MA3 += Mirror(XY) on T3
 MA4 = Scale(middle post, sz=?) on MA3   # Lens truss
-MA5 = Superpose(MA4, MA2 ×2) on MA4, MA2   # Lens on Y-columns
+MA5 = Superpose(MA4, MA2 ×2) on MA4   # Lens on Y-columns
+MA5 += Orient(MA2, top corner→?, foot→?) → Superpose(MA4, MA2 ×2) on MA2
 MA6 = Array(Y, n=?) on MA5   # Bays in 3D
 CASE = Materialize on MA6   # Chiasso shed (Robert Maillart), 1924
 
@@ -238,7 +258,7 @@ P2 → P4: Rotate(Y, θ=180°). Turn the tent upside down in its plane, loads in
 P1 → T1: Truncate(tip, t=0.5). Cut the apex at the midpoints of the two sides and join them. The apex load becomes two equal loads, and the new top member is in compression: triangle → arch-cable trapezoid.
 P3 → T2: Truncate(tip, t=0.5). Cut the bottom tip at the midpoints of the two legs and join them. The single support becomes two, and the new bottom member is in compression.
 P1 → SP1: Remove(tie). Drop the tie: the two bars stay in compression and the supports now take the horizontal thrust.
-SP1 → SP2: Rotate(bar, Y, θ=?; gravity). Turn one bar about the apex while the load stays vertical. Fill θ (about 30° and 60° in your sketch). At the larger angle the turned bar changes to tension.
+SP1 → SP2: Split(tip, k=2) → Move(a, d1=?; b, d2=?). Split the apex into two nodes, a and b, one bar each, with the load shared; then move each end its own way. The bars no longer meet at one point, as in the Serpentine band. Turning one bar is the special case where only one end moves.
 SP2 → SP3: Array(X, n=?, d<w) → Superpose(). Struts in a row, spaced closer than their width so they overlap between two lines (n = 5 in your sketch).
 P2 → HS1: Divide(base, n=2) → Extend(tip, −Z, to ground). Divide the base at its midpoint, then drop a mast from the apex through that new node to the ground. The mast carries the apex reaction in compression; the base corners now hang loads.
 P3 → ST1: Divide(top, n=?) → Connect(tip, top nodes). Divide the top tie and join each load point to the tip with its own bar (n = 6 in your sketch; the middle point carries no load).
@@ -251,7 +271,7 @@ KB4 → KB5: Rotate(frames, X, θ=±?) → Connect(pairs). Lean the two frames a
 KB5 → KB6: Move(top nodes, d=?). Shift the top nodes to form Subsystem 2. Fill which nodes move and by how much.
 KB6 → KB3: Superpose(S1, S2). To confirm: KB8 already superposes subsystems 1, 2 and 3, so this link may not be needed.
 KB3 → KB8: Superpose(S1, S2, S3). Overlay the three subsystems in one frame; shared nodes add their forces.
-KB6 → KB8: Superpose(S1, S2, S3). Overlay the three subsystems in one frame; shared nodes add their forces.
+KB6 → KB8: Orient(S2, ?→?, ?→?) → Superpose(S1, S2, S3). Place Subsystem 2 on Subsystem 1 by two matching nodes, then merge. Fill the node pairs.
 T2 → WI1: Scale(sx=?, sz=?). Stretch the inverted trapezoid flat and wide (about 2 and 0.4 in your sketch).
 T1 → SM1: Superpose(T1, T2, T1; stack Z). Stack T1, T2 and T1 along Z. Neighbours share a chord: struts at the narrow waists, ties at the wide levels.
 T2 → SM1: Superpose(T1, T2, T1; stack Z). Stack T1, T2 and T1 along Z. Neighbours share a chord: struts at the narrow waists, ties at the wide levels.
@@ -263,7 +283,7 @@ P4 → MA3: Divide(top & cable, n=8) → Connect(posts). Divide the top strut in
 MA3 → MA4: Scale(middle post, sz=?). Stretch the middle post: the top chord rises to a ridge and the middle post changes from compression to tension (blue → red). Not an intent step.
 MA4 → MA2: A constraint, not a transformation: the slope of MA2's tie matches the end of the lens truss MA4.
 MA4 → MA5: Superpose(MA4, MA2 ×2). Set the lens truss on two tilted Y-columns; they share the end nodes.
-MA2 → MA5: Superpose(MA4, MA2 ×2). Set the lens truss on two tilted Y-columns; they share the end nodes.
+MA2 → MA5: Orient(MA2, top corner→?, foot→?) → Superpose(MA4, MA2 ×2). Place each tilted Y-column under one end of the lens truss (its top corner on the lens end), then merge. Fill the target nodes.
 ST5 → ST6: PolarArray(Z, n=?). Turn the twigs about each branch to make the tree three-dimensional. Fill n.
 WI1 → WI2: Extend(base, −Z, to ground). Stand the two bottom nodes on posts down to the ground.
 HS1 → HS2: Array(X, n=2). Two umbrellas side by side, sharing the corner between them.
@@ -277,10 +297,10 @@ MI1 → ST2: Mirror(XY). Upside down, the stays in pairs on a mast are the Stutt
 ST3 → ST5: Rotate(roof, Y, θ=?; gravity). Tilt the roof plane while the loads stay vertical (about 15° in your earlier sketch).
 ST1 → ST3: Branch(tip, k=2, halves, t=?) → Remove(middle twigs). Gather the bars in a left and a right group meeting at two branch nodes, keeping two twigs per branch.
 KB6 → KB7: Rotate(X, θ=?). To confirm: Subsystem 3 read as Subsystem 2 tilted about X. Change the function if this reading is wrong.
-KB7 → KB8: Superpose(S1, S2, S3). Overlay the three subsystems in one frame; shared nodes add their forces.
+KB7 → KB8: Orient(S3, ?→?, ?→?) → Superpose(S1, S2, S3). Place Subsystem 3 on the frame by two matching nodes, then merge. Fill the node pairs.
 WI2 → WI3: PolarArray(Z, n=4). Turn the canopy section four times about the vertical axis, as you described.
 WI3 → WI4: Intent(use: room to wait for the bus) ≈ Move(one side, +X, d=?). Stretch one side out so people waiting for the bus stay under the roof; the short side must then be tied down.
-WI4 → WI5: Superpose(canopy, P4; tie-down). Stabilize: after the stretch the form and force diagrams no longer close, so a tension triangle from P4 is added as a tie-down.
+WI4 → WI5: Superpose(canopy, P4; tie-down). The canopy receives the placed tension triangle from P4; nodes that now coincide are merged and their forces added.
 WI5 → WI6: Extend(post, −Z, to ground) → Connect(ties). Stabilize: one more post and the last ties, until the canopy is in equilibrium again.
 MA2 → WI1: Related, not a step: the Y-strut on a column (MA2) and the canopy on posts share the strut-and-post idea. To confirm.
 P1 → T3a: Divide(sides, n=?) → Move(nodes, +Z; parabola). Divide the two sides and lift their nodes onto a parabola: a funicular arch over the tie.
@@ -295,23 +315,23 @@ SP3 → SP4b: Rotate(bars, Y, θ=?; gravity). One face of the box: the band with
 SP3 → SP4c: Rotate(bars, Y, θ=?; gravity). One face of the box: the band with its bars turned to this face's angles while the loads stay vertical. Fill θ for this face.
 SP3 → SP4d: Rotate(bars, Y, θ=?; gravity). One face of the box: the band with its bars turned to this face's angles while the loads stay vertical. Fill θ for this face.
 IG1 → SP4e: Rotate(Z, θ=90°) → Superpose(cross). Cross the frame with a copy turned 90°, the same step as Khudi Bari KB1 → KB2.
-SP4b → SP5: Superpose(walls ×4, roof; box). Fold the four walls round the square plan and put the crossed frames on top as the roof.
-SP4c → SP5: Superpose(walls ×4, roof; box). Fold the four walls round the square plan and put the crossed frames on top as the roof.
-SP4d → SP5: Superpose(walls ×4, roof; box). Fold the four walls round the square plan and put the crossed frames on top as the roof.
-SP4e → SP5: Superpose(walls ×4, roof; box). Fold the four walls round the square plan and put the crossed frames on top as the roof.
+SP4b → SP5: Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box). Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box.
+SP4c → SP5: Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box). Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box.
+SP4d → SP5: Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box). Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box.
+SP4e → SP5: Orient(roof, corners→wall tops) → Superpose(walls ×4, roof; box). Place the crossed frames on top of the four walls, corners on the wall tops, then merge into the box.
 SO2 → SO3: Superpose(SO1, SO2). The graded triangles become the web of the sloped beam string.
-SO1 → SO3: Superpose(SO1, SO2). The graded triangles become the web of the sloped beam string.
+SO1 → SO3: Orient(SO1, first→?, last→?) → Superpose(SO1, SO2). Place the graded triangles between the chords of the sloped beam string: first triangle at the low end, last at the high end. Then merge as its web.
 MA3 → SO2: Rotate(Y, θ=?; gravity). Tilt the beam string to follow the slope while the loads stay vertical (your arrow pointed into MA3; it now starts from MA3).
 P4 → SO1: Array(X, n=?) → Scale(s=?). Repeat the triangle along the span, each one scaled to the depth of the truss (your arrow pointed into P4; it now starts from P4).
-SP4a → SP5: Superpose(walls ×4, roof; box). Fold the four walls round the square plan and put the crossed frames on top as the roof.
-WI0 → WI4: Superpose(canopy, tie-down). Stabilize: the stretched canopy is tied down with the back-stayed cantilever WI0.
+SP4a → SP5: Orient(wall, base corners→face ?) → Superpose(walls ×4, roof; box). Place this wall on its face of the square plan (its two base corners on the two corners of that face), then fold all four walls and the roof into the box.
+WI0 → WI4: Orient(WI0, post foot→?, tie foot→?) → Superpose(tie-down). Place the back-stayed cantilever by its nodes: its post foot on the canopy's post foot, its tie foot under the short-side corner. Then merge it into the canopy. Fill the two target nodes.
 P3 → WI0: Move(one corner, −X, d=?) → Extend(corner, −Z, to ground). Make the V lopsided and tie its short side down to the ground: a back-stayed cantilever.
 IG3 → IG4: Rotate(frames, X, θ=±?). Turn the two arches apart about the long axis, as Khudi Bari turns its two frames apart (KB4 → KB5). Fill θ.
 IG2 → IG5: Superpose(spine frames, cable net). Put the frames along the spine and the cable net into one roof.
-IG4 → IG5: Superpose(spine frames, cable net). Put the frames along the spine and the cable net into one roof.
+IG4 → IG5: Orient(net, end→?, end→?) → Superpose(spine frames, cable net). Place the cable net so its two ends land on the ends of the spine, then merge it with the frames along the spine.
 IG1 → IG2: Array(Y, n=?) → Scale(s=?). Repeat the frame along the spine, each copy scaled so the heights follow the arch (largest in the middle).
 MI2 → MI3: Array(X, n=7). Repeat the pylon seven times along the deck: the Millau Viaduct has seven piers.
-P4 → WI5: Superpose(canopy, P4; tie-down). Stabilize: the tension triangle of P4 used as the canopy's tie-down.
+P4 → WI5: Orient(P4, top-left→?, tip→?) → Superpose(tie-down). Place P4 by its nodes first: its top-left corner lands on the canopy node to hold down, its tip on the ground anchor. Then merge: the tension triangle becomes the tie-down. Fill the two target nodes.
 T3a → T3: Connect(hangers). Hang the tie from the arch at every node: the tied arch, which is the arch-cable.
 ST2 → ST3: Two variants of the same step on ST1: Branch with k=3 (pairs on a trunk, ST2) or k=2 (left and right halves, ST3). Stuttgart Airport uses ST3; ST2 shows the link to the Millau cable fan.
 ```
