@@ -1,0 +1,26 @@
+name: Review submission
+# When someone proposes a graph in submissions/, list what it changes compared with knowledge-graph.json.
+# The list appears on this run's Summary page (pull request → Checks → Review submission).
+on:
+  pull_request:
+    paths: ['submissions/**']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare each submitted graph with the current one
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git show "origin/$BASE:knowledge-graph.json" > "$RUNNER_TEMP/current.json"
+          git diff --name-only --diff-filter=AM "origin/$BASE...HEAD" -- 'submissions/*.json' > "$RUNNER_TEMP/files.txt"
+          ok=1
+          while IFS= read -r f; do
+            python3 scripts/diff_graph.py "$RUNNER_TEMP/current.json" "$f" >> "$GITHUB_STEP_SUMMARY" || { echo "::error file=$f::Not a graph the page can open"; ok=0; }
+          done < "$RUNNER_TEMP/files.txt"
+          [ "$ok" = 1 ]

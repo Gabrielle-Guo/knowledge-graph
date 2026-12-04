@@ -876,7 +876,7 @@ async function copyText(text, okMsg) {
   catch (e) { const ta = $('copy-text'); if (ta) { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); toast('Press Ctrl+C or ⌘C to copy the selected text.'); } }
 }
 // ---------- GitHub copy: submit changes as a pull request ----------
-const REPO = (() => { const h = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split('/').filter(Boolean)[0]; return h && seg ? `${h[1]}/${seg}` : 'Starive/knowledge-graph'; })();
+const REPO = (() => { const h = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split('/').filter(Boolean)[0]; return h && seg ? `${h[1]}/${seg}` : 'Gabrielle-Guo/knowledge-graph'; })();
 function submission() {
   const st = JSON.parse(JSON.stringify(state)); st.savedAt = new Date().toISOString();
   const strip = o => { if (o.img && o.img.credit && String(o.img.src || '').startsWith('photos/')) delete o.img; };
@@ -893,15 +893,15 @@ function panelSubmit() {
   <section class="sec">
     <div class="kicker">Submit to GitHub</div>
     <h2>Send your version of the graph for review</h2>
+    <p class="note">Your version is added as a new file in the <b>submissions</b> folder. GitHub turns it into a pull request, so the owner sees exactly what you changed before anything goes into the graph.</p>
     <ol class="tips">
-      <li><button data-act="submit-copy">Copy my graph</button></li>
-      <li>Open <a href="https://github.com/${REPO}/edit/main/knowledge-graph.json" target="_blank" rel="noopener">knowledge-graph.json on GitHub</a> and sign in.</li>
-      <li>Select everything in the GitHub editor, delete it, and paste.</li>
-      <li>Click <b>Commit changes…</b>, say what you changed, and choose <b>Propose changes</b>. GitHub opens a pull request.</li>
+      <li><button data-act="submit-download">Download my graph</button> It saves a file named like <span class="mono">submission-2026-12-04-1430.json</span>.</li>
+      <li>Open <a href="https://github.com/${REPO}/upload/main/submissions" target="_blank" rel="noopener">the submissions folder on GitHub</a> and sign in.</li>
+      <li>Drag the file onto the page. In the box below it, add your name and say what you changed and why.</li>
+      <li>Click <b>Propose changes</b>, then <b>Create pull request</b>.</li>
     </ol>
-    <p class="note">The owner reviews the pull request. Once it is merged, everyone who opens this page sees the new version, and every change stays in the repository history.</p>
-    <p class="note">Photos that come from the repository's photo list are not copied. To change a photo, edit <a href="https://github.com/${REPO}/edit/main/photos/sources.json" target="_blank" rel="noopener">photos/sources.json</a>.</p>
-    <textarea id="sub-text" rows="6" hidden aria-label="Graph data to copy"></textarea>
+    <p class="note">Only want to comment? <a href="https://github.com/${REPO}/issues/new" target="_blank" rel="noopener">Open an issue</a> and name the circle or link (e.g. “IG4 → IG5”).</p>
+    <p class="note">Photos that come from the repository's photo list are not included. To change a photo, edit <a href="https://github.com/${REPO}/edit/main/photos/sources.json" target="_blank" rel="noopener">photos/sources.json</a>.</p>
     <div class="btnrow"><button data-act="submit-close">Back to the graph</button></div>
   </section>`;
 }
@@ -1340,6 +1340,8 @@ document.getElementById('root').addEventListener('click', ev => {
     case 'save': save(); break;
     case 'submit': submitView = true; select({}); break;
     case 'submit-copy': copySubmission(); break;
+    case 'submit-download': { const t = new Date(), z = n => String(n).padStart(2, '0');
+      offer(`submission-${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.json`, new Blob([submission()], {type: 'application/json'})); break; }
     case 'submit-close': submitView = false; renderPanel(); break;
     case 'sel-node': select({nodes: new Set([b.dataset.id])}); break;
     case 'sel-edge': select({edge: b.dataset.id}); break;

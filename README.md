@@ -16,6 +16,8 @@ An editable version of the knowledge graph from RGC proposal 27628327, *Form-Fin
 | `knowledge-graph.html` | Your own knowledge graph, with a drawing board for each circle's form and force diagram and a function library for the links |
 | `knowledge-graph.json` | The graph that page opens: circles, links, images and the function library |
 | `FUNCTIONS.md` | The function library and every pipeline as plain text |
+| `submissions/` | Graphs that reviewers propose, one file per pull request (see its README) |
+| `scripts/diff_graph.py` | Lists what a submitted graph changes; run by the *Review submission* action |
 | `photos/sources.json` | Where each case's photo comes from: the Miro board's chosen Commons file, or a Commons search |
 | `scripts/fetch_photos.py` | Downloads the photos (run by GitHub Actions) |
 | `photos/manifest.json` | Written by the script; the editor reads it to fill the photo rings |
@@ -49,3 +51,8 @@ The working copy is the Claude version of the lab, which saves every change. To 
 The same buttons as the graph editor. It now holds seven pipelines that start from four 2D triangles (P1–P4) and end at seven built cases. Select any circle and click **Draw** to draft its form and force diagram, with blue for compression, red for tension and green for loads, then check its equilibrium. To share a version here, use **Submit to GitHub**; it is saved as `knowledge-graph.json`.
 
 Every transformation link is written as calls to a small function library (Divide, Move, Truncate, Branch, Extend, Remove, Connect, Scale, Rotate, Mirror, FlipLoad, Array, PolarArray, Superpose, and Intent for steps driven by architectural intent). Links that call the same function carry the same coloured tag, and the same call text means the same parameters. Click a function in the side panel to see its step-by-step definition and highlight its links. [`FUNCTIONS.md`](FUNCTIONS.md) lists the library and each case's pipeline as plain text an LLM can read.
+
+## Comments and suggestions
+
+- **Comment:** open an issue and name the circle or link, e.g. “IG4 → IG5”.
+- **Suggest a change:** on the graph page click **Submit to GitHub** and follow the steps. Your version arrives as a pull request with a file in `submissions/`; its *Review submission* check lists every circle and link you changed.
