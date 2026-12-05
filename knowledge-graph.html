@@ -69,6 +69,18 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .ov .src { fill: none; stroke: var(--accent); stroke-width: 4; }
 .ov .pre { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 5; }
 .ov .drop { fill: var(--accent); fill-opacity: .15; stroke: var(--accent); stroke-width: 4; }
+.ov .pl { fill: none; stroke: #f59e0b; stroke-width: 15; stroke-opacity: .38; stroke-linecap: round; }
+.ov .pl.alt { stroke-dasharray: 16 12; stroke-opacity: .28; }
+.ov .pl.cur { stroke: #ea580c; stroke-opacity: .85; stroke-width: 18; }
+.ov .pn { fill: none; stroke: #f59e0b; stroke-width: 5; }
+.ov .pn.alt { stroke-dasharray: 8 6; stroke-opacity: .7; }
+.ov .pn.cur { stroke: #ea580c; stroke-width: 8; }
+.ov .pb circle { fill: #b45309; stroke: #ffffff; stroke-width: 2.5; }
+.ov .pb text { fill: #ffffff; font: 700 15px var(--f-ui); text-anchor: middle; dominant-baseline: central; }
+.pbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: var(--surface); border: 2px solid #f59e0b; border-radius: 10px; padding: 5px 6px; max-width: calc(100% - 24px); box-shadow: 0 4px 16px rgba(0, 0, 0, .14); z-index: 5; }
+.pbar .ptext { min-width: 0; max-width: 560px; overflow: hidden; text-overflow: ellipsis; justify-content: flex-start; border: 0; background: transparent; font-size: 13px; }
+.pbar .ptext b { margin-right: 6px; }
+#pipe-sel { width: auto; max-width: 230px; font-size: 13px; padding: 4px 6px; min-height: 30px; }
 .ov .marq { fill: var(--accent); fill-opacity: .08; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .board { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .18)); }
 .zoom { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: 12px; display: flex; gap: 4px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
@@ -211,6 +223,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
       <button id="b-redo" data-act="redo" title="Redo (Ctrl/⌘ Shift Z)" disabled>Redo</button>
     </div>
     <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Pipeline">
+      <span class="grp-label">Pipeline</span>
+      <select id="pipe-sel" aria-label="Highlight the pipeline of a built case"><option value="">Highlight a case…</option></select>
+    </div>
+    <button id="b-comment" data-act="comment" title="Leave a comment on the graph, or on the circle, link or pipeline you are looking at">Comment</button>
+    <span class="sep" aria-hidden="true"></span>
     <div class="grp" role="group" aria-label="Export">
       <span class="grp-label">Export</span>
       <button data-act="export-png">PNG</button>
@@ -225,6 +243,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   <main>
     <div class="stage" id="stage">
       <svg id="cv" class="fg" aria-label="Knowledge graph canvas"></svg>
+      <div id="pbar" class="pbar" hidden role="group" aria-label="Pipeline steps">
+        <button data-act="pipe-prev" aria-label="Previous step" title="Previous step (←)">◀</button>
+        <button class="ptext" id="pbar-text" data-act="pipe-open" title="Show this step in the panel"></button>
+        <button data-act="pipe-next" aria-label="Next step" title="Next step (→)">▶</button>
+        <button data-act="pipe-close" aria-label="Stop highlighting" title="Stop highlighting (Esc)">✕</button>
+      </div>
       <div id="hint" class="hint" hidden>Click the start circle, then the end circle. Press Esc to finish.</div>
       <div class="zoom">
         <button data-act="zoom-out" aria-label="Zoom out">−</button>
@@ -275,10 +299,10 @@ const DKEY = 'knowledge-graph-blank-draft-v1';
 
 // ---------- capabilities ----------
 const use = n => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
-const CAP = {artifact: undefined, assets: undefined, downloads: undefined};
+const CAP = {artifact: undefined, assets: undefined, downloads: undefined, comments: undefined};
 let readOnly = false;
 let inFrame = true; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
-['artifact', 'assets', 'downloads'].forEach(k => use(k).then(v => { CAP[k] = v; capsUI(); }));
+['artifact', 'assets', 'downloads', 'comments'].forEach(k => use(k).then(v => { CAP[k] = v; capsUI(); }));
 
 // ---------- state ----------
 // The function library: minimal, named steps (like Grasshopper components) that a link's command calls, e.g. PolarArray(Z, n=4).
@@ -716,7 +740,10 @@ function drawOverlay() {
   const hs = sel.fn ? edgesUsing(sel.fn, sel.call) : null, f = sel.fn && fnById[sel.fn];
   if (hs && f) hs.forEach(e => { const g = edgeGeom(e); if (g) s += `<path class="hl" d="${pathD(g)}" style="stroke:${isIntent(f) ? '#111111' : esc(f.color)}"/>`; });
   const hset = hs && new Set(hs.map(e => e.id));
-  L_edges.querySelectorAll('[data-eg]').forEach(el => { el.style.opacity = hset && !hset.has(el.dataset.eg) ? '.22' : ''; });
+  if (pipe) s += pipeOverlay();
+  const pset = pipe && new Set([...pipe.edges.map(e => e.id), ...pipe.alt]);
+  L_edges.querySelectorAll('[data-eg]').forEach(el => { const id = el.dataset.eg; el.style.opacity = pset ? (pset.has(id) ? '' : '.1') : hset && !hset.has(id) ? '.22' : ''; });
+  L_nodes.querySelectorAll('.nd').forEach(el => { el.style.opacity = pipe && !pipe.nodes.has(el.dataset.id) && !pipe.altNodes.has(el.dataset.id) ? '.16' : ''; });
   if (connectFrom && byId[connectFrom]) {
     const n = byId[connectFrom]; s += `<circle class="src" cx="${n.x}" cy="${n.y}" r="${n.r + 6}"/>`;
     if (preview) s += `<line class="pre" x1="${n.x}" y1="${n.y}" x2="${r1(preview.x)}" y2="${r1(preview.y)}"/>`;
@@ -725,7 +752,7 @@ function drawOverlay() {
   if (drag && drag.type === 'marquee') { const x = Math.min(drag.start.x, drag.cur.x), y = Math.min(drag.start.y, drag.cur.y); s += `<rect class="marq" x="${r1(x)}" y="${r1(y)}" width="${r1(Math.abs(drag.cur.x - drag.start.x))}" height="${r1(Math.abs(drag.cur.y - drag.start.y))}"/>`; }
   L_over.innerHTML = s;
 }
-function renderAll() { reindex(); renderBoard(); renderEdges(); renderNodes(); renderLegend(); drawOverlay(); renderPanel(); }
+function renderAll() { reindex(); if (pipe) pipe = byId[pipe.id] ? Object.assign(pipeData(pipe.id), {step: Math.min(pipe.step, pipeData(pipe.id).edges.length - 1)}) : null; renderBoard(); renderEdges(); renderNodes(); renderLegend(); pipeOptions(); pipeBar(); drawOverlay(); renderPanel(); }
 
 // ---------- history and dirty state ----------
 const snapshot = () => JSON.stringify({board: state.board, legend: state.legend, fntable: state.fntable, functions: state.functions, opts: state.opts, nodes: state.nodes, edges: state.edges});
@@ -762,6 +789,102 @@ function capsUI() {
   else { b.disabled = true; b.title = CAP.artifact === undefined ? 'Connecting…' : 'Saving works on the published page'; }
 }
 
+// ---------- pipeline highlight: one case's circles and steps, numbered, the rest faded ----------
+let pipe = null;
+function pipeData(id) {
+  const into = x => { const m = state.edges.filter(e => e.b === x && (e.k === 'tr' || e.k === 'mat') && byId[e.a]); return m.length ? m : state.edges.filter(e => e.b === x && e.k === 'alt' && byId[e.a]); };
+  const nodes = new Set([id]), stack = [id], seen = new Map();
+  while (stack.length) into(stack.pop()).forEach(e => { seen.set(e.id, e); if (!nodes.has(e.a)) { nodes.add(e.a); stack.push(e.a); } });
+  const dep = {}, d = x => { if (x in dep) return dep[x]; dep[x] = 0; return (dep[x] = 1 + Math.max(-1, ...into(x).filter(e => nodes.has(e.a)).map(e => d(e.a)))); };
+  const cem = e => /\bCEM\s*\(/.test(e.l || '');
+  const edges = [...seen.values()].sort((p, q) => d(p.b) - d(q.b) || (p.b === q.b && (isBase(q) - isBase(p) || cem(p) - cem(q))) || d(p.a) - d(q.a) || byId[p.a].x - byId[q.a].x);
+  const order = new Map([...nodes].sort((a, b) => d(a) - d(b) || byId[a].x - byId[b].x).map((x, i) => [x, i + 1]));
+  // alternative routes into the pipeline, with the circles only they use
+  const alt = new Set(), altNodes = new Set(), st = state.edges.filter(e => e.k === 'alt' && nodes.has(e.b) && byId[e.a]);
+  while (st.length) { const e = st.pop(); if (alt.has(e.id)) continue; alt.add(e.id);
+    if (!nodes.has(e.a) && !altNodes.has(e.a)) { altNodes.add(e.a); state.edges.filter(q => q.b === e.a && (q.k === 'tr' || q.k === 'alt') && byId[q.a]).forEach(q => st.push(q)); } }
+  return {id, nodes, edges, order, alt, altNodes, step: -1};
+}
+function pipeOverlay() {
+  let s = ''; const cur = pipe.step >= 0 ? pipe.edges[pipe.step] : null;
+  pipe.alt.forEach(id => { const e = state.edges.find(x => x.id === id), g = e && edgeGeom(e); if (g) s += `<path class="pl alt" d="${pathD(g)}"/>`; });
+  pipe.edges.forEach(e => { const g = edgeGeom(e); if (g) s += `<path class="pl${e === cur ? ' cur' : ''}" d="${pathD(g)}"/>`; });
+  pipe.altNodes.forEach(id => { const n = byId[id]; if (n) s += `<circle class="pn alt" cx="${r1(n.x)}" cy="${r1(n.y)}" r="${n.r + 9}"/>`; });
+  pipe.nodes.forEach(id => {
+    const n = byId[id]; if (!n) return; const c = cur && (cur.a === id || cur.b === id), k = pipe.order.get(id), bx = n.x + n.r * .74 + 7, by = n.y - n.r * .74 - 7;
+    s += `<circle class="pn${c ? ' cur' : ''}" cx="${r1(n.x)}" cy="${r1(n.y)}" r="${n.r + 9}"/><g class="pb"><circle cx="${r1(bx)}" cy="${r1(by)}" r="${k > 9 ? 15 : 13}"/><text x="${r1(bx)}" y="${r1(by)}">${k}</text></g>`;
+  });
+  return s;
+}
+function pipeOptions() {
+  const el = $('pipe-sel'), cases = state.nodes.filter(n => n.t === 'case').sort((a, b) => nodeName(a).localeCompare(nodeName(b)));
+  const html = opt('', 'Highlight a case…', '') + cases.map(c => opt(c.id, oneLine(c.name || c.label), '')).join('');
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+  el.value = pipe && byId[pipe.id] && byId[pipe.id].t === 'case' ? pipe.id : '';
+}
+function pipeBar() {
+  const bar = $('pbar'); bar.hidden = !pipe; if (!pipe) return;
+  const t = $('pbar-text'), n = pipe.edges.length, c = byId[pipe.id];
+  if (pipe.step < 0) t.innerHTML = `<b>${esc(oneLine(c.t === 'case' ? (c.name || c.label) : nodeName(c)))}</b> ${pipe.nodes.size} circles · ${n} steps — press ▶`;
+  else { const e = pipe.edges[pipe.step]; t.innerHTML = `<b>${pipe.step + 1}/${n}</b> ${esc(ptag(byId[e.a]))} → ${esc(ptag(byId[e.b]))}&nbsp; <span class="mono">${esc(e.k === 'mat' ? 'Materialize' : (e.l || '?'))}</span>`; }
+  bar.querySelector('[data-act="pipe-prev"]').disabled = pipe.step < 0;
+  bar.querySelector('[data-act="pipe-next"]').disabled = pipe.step >= n - 1;
+}
+function fitTo(ids) {
+  const ns = [...ids].map(id => byId[id]).filter(Boolean); if (!ns.length) return;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const x0 = Math.min(...ns.map(n => n.x - n.r)) - 90, x1 = Math.max(...ns.map(n => n.x + n.r)) + 90, y0 = Math.min(...ns.map(n => n.y - n.r)) - 90, y1 = Math.max(...ns.map(n => n.y + n.r)) + 90;
+  const ar = h / w, bw = x1 - x0, bh = y1 - y0; let vw = Math.max(bw, 700), vh = vw * ar; if (vh < bh) { vh = bh; vw = bh / ar; }
+  cam = {x: (x0 + x1) / 2 - vw / 2, y: (y0 + y1) / 2 - vh / 2, w: vw, h: vh}; applyCam();
+}
+function showPipe(id) {
+  pipe = id && byId[id] ? pipeData(id) : null;
+  pipeOptions(); pipeBar();
+  if (pipe) { fitTo(new Set([...pipe.nodes, ...pipe.altNodes])); select({}); } else { drawOverlay(); renderPanel(); }
+}
+function pipeGo(i) {
+  if (!pipe) return; pipe.step = Math.max(-1, Math.min(pipe.edges.length - 1, i)); pipeBar();
+  if (pipe.step < 0) return select({});
+  const e = pipe.edges[pipe.step], a = byId[e.a], b = byId[e.b], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  if (mx < cam.x + cam.w * .1 || mx > cam.x + cam.w * .9 || my < cam.y + cam.h * .1 || my > cam.y + cam.h * .9) { cam.x = mx - cam.w / 2; cam.y = my - cam.h / 2; applyCam(); }
+  select({edge: e.id});
+}
+const pipeStep = k => pipe && pipeGo(pipe.step + k);
+function panelPipe() {
+  const c = byId[pipe.id];
+  panel.innerHTML = `
+  <section class="sec">
+    <div class="kicker">Pipeline</div>
+    <h2 id="p-title">${esc(c.t === 'case' ? oneLine(c.name || c.label) : nodeName(c))}</h2>
+    <p class="note">${pipe.nodes.size} circles and ${pipe.edges.length} steps are highlighted, numbered from the 2D prototypes to ${c.t === 'case' ? 'the built case' : 'this circle'}${pipe.alt.size ? `. Dashed: the alternative route (${pipe.alt.size} link${pipe.alt.size > 1 ? 's' : ''})` : ''}. Every other circle fades. Go step by step with ◀ ▶ above the graph or the arrow keys.</p>
+    <div class="list">${pipe.edges.map((e, i) => `<button data-act="pipe-go" data-i="${i}"><span class="cmd">${i + 1}.</span>&nbsp;${esc(ptag(byId[e.a]))} → ${esc(ptag(byId[e.b]))}&nbsp; <span class="cmd">${esc(e.k === 'mat' ? 'Materialize' : (e.l || '?'))}</span></button>`).join('')}</div>
+    <div class="btnrow"><button data-act="comment">Comment on this pipeline</button><button data-act="pipe-close">Stop highlighting</button></div>
+  </section>`;
+}
+// ---------- comments: the page's own Comment button opens the viewer's comment box ----------
+function commentSubject() {
+  if (sel.edge) { const e = state.edges.find(x => x.id === sel.edge); if (e) return `${ptag(byId[e.a])} → ${ptag(byId[e.b])}`; }
+  if (sel.nodes.size === 1) return nodeName(byId[[...sel.nodes][0]]);
+  if (pipe) return 'Pipeline: ' + oneLine(byId[pipe.id].name || byId[pipe.id].label);
+  return '';
+}
+async function commentHere() {
+  const what = commentSubject(), cm = CAP.comments;
+  if (cm) {
+    const t = $('p-title'); let target = {element: $('stage')};
+    if (what && t && t.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(t); target = {range: r}; }
+    try { const res = await cm.openComposer(target); if (!res || !res.opened) toast('Close the comment box that is open, then try again.'); }
+    catch (err) { toast(err && err.code === 'unavailable' ? 'Comments are not available in this view.' : 'The comment box could not open. Try again.'); }
+    return;
+  }
+  if (!window.claude) {
+    const body = `${what ? `About: ${what}\n\n` : ''}(Write your comment here.)`;
+    window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Comment' + (what ? ': ' + what : ''))}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+    return;
+  }
+  toast(CAP.comments === undefined ? 'Still connecting. Try again in a moment.' : 'Commenting is not available in this view. Ask the owner for comment access.');
+}
+
 // ---------- selection and panel ----------
 function select(next) {
   const fnBefore = sel.fn;
@@ -779,6 +902,7 @@ function renderPanel() {
   if (sel.fn && fnById[sel.fn]) return panelFn(fnById[sel.fn]);
   if (sel.legend) return panelLegend();
   if (sel.fntable) return panelFntable();
+  if (pipe && !submitView) return panelPipe();
   panelGraph();
 }
 const ftg = f => `<span class="ftg${isIntent(f) ? ' int' : ''}" style="background:${esc(f.color)}">${esc(f.id)}</span>`;
@@ -920,6 +1044,11 @@ function panelGraph() {
       <div><dt>Links</dt><dd>${state.edges.length}</dd></div>
     </dl>
   </section>
+  ${cases.length ? `<section class="sec">
+    <h3>Pipelines</h3>
+    <p class="note">Highlight one built case: its circles are numbered in order and every other circle fades. Step through it with ◀ ▶.</p>
+    <div class="chips">${cases.slice().sort((a, b) => nodeName(a).localeCompare(nodeName(b))).map(c => `<button data-act="pipe-show" data-id="${c.id}">${esc(oneLine(c.name || c.label))}</button>`).join('')}</div>
+  </section>` : ''}
   ${todoSection()}
   <section class="sec">
     <h3>Functions</h3>
@@ -994,6 +1123,7 @@ function panelNode(n) {
   <section class="sec">
     <div class="kicker">${esc(TYPE_NAME[n.t])}</div>
     <h2 id="p-title">${esc(nodeName(n))}</h2>
+    ${isProto && !state.edges.some(e => e.b === n.id && e.k !== 'comb') ? '' : pipe && pipe.id === n.id ? '<div class="btnrow"><button data-act="pipe-close">Stop highlighting</button></div>' : `<div class="btnrow"><button data-act="pipe-show" data-id="${n.id}">${isCase ? 'Highlight its pipeline' : 'Highlight the pipeline to here'}</button></div>`}
     ${n.todo ? `<div class="callgrp" style="border-color:#d97706;background:#fff8eb"><strong style="color:#b45309">To draw</strong><span>${esc(n.todo)}</span><span class="note">Add an image below, or use Draw for the form and force diagram. Adding an image clears this.</span><div class="row"><button data-act="todo-done">Mark as done</button></div></div>` : ''}
     <label class="field">Type<select id="n-t" data-f="t">${TYPES.map(([v, l]) => opt(v, l, n.t)).join('')}</select></label>
     ${isCase ? `
@@ -1345,6 +1475,13 @@ document.getElementById('root').addEventListener('click', ev => {
     case 'submit-close': submitView = false; renderPanel(); break;
     case 'sel-node': select({nodes: new Set([b.dataset.id])}); break;
     case 'sel-edge': select({edge: b.dataset.id}); break;
+    case 'pipe-show': showPipe(b.dataset.id); break;
+    case 'pipe-close': showPipe(null); break;
+    case 'pipe-next': pipeStep(1); break;
+    case 'pipe-prev': pipeStep(-1); break;
+    case 'pipe-go': pipeGo(+b.dataset.i); break;
+    case 'pipe-open': pipeGo(pipe ? pipe.step : -1); break;
+    case 'comment': commentHere(); break;
     case 'del': deleteSelection(); break;
     case 'dup': if (n) { const c = JSON.parse(JSON.stringify(n)); c.id = uid('n'); c.x += 40; c.y += 40; edit(null, () => { state.nodes.push(c); reindex(); }); renderNodes(); select({nodes: new Set([c.id])}); } break;
     case 'img-remove': if (n) { edit(null, () => { delete n.img; }); updateNode(n.id); renderPanel(); } break;
@@ -1378,6 +1515,7 @@ document.getElementById('root').addEventListener('click', ev => {
     }
   }
 });
+$('pipe-sel').addEventListener('change', ev => { showPipe(ev.target.value || null); ev.target.blur(); });
 $('f-import').addEventListener('change', async ev => {
   const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!file) return;
   try {
@@ -1487,7 +1625,9 @@ document.addEventListener('keydown', ev => {
   if (mod && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
   if (mod) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteSelection(); }
-  else if (ev.key === 'Escape') { if (mode === 'connect') setMode('select'); else select({}); }
+  else if (ev.key === 'Escape') { if (mode === 'connect') setMode('select'); else if (pipe && !sel.nodes.size && !sel.edge && !sel.fn) showPipe(null); else select({}); }
+  else if (pipe && (ev.key === ']' || (ev.key === 'ArrowRight' && !sel.nodes.size && !sel.legend && !sel.fntable))) { ev.preventDefault(); pipeStep(1); }
+  else if (pipe && (ev.key === '[' || (ev.key === 'ArrowLeft' && !sel.nodes.size && !sel.legend && !sel.fntable))) { ev.preventDefault(); pipeStep(-1); }
   else if (ev.key === 'c' || ev.key === 'C') setMode(mode === 'connect' ? 'select' : 'connect');
   else if (ev.key === 'v' || ev.key === 'V') setMode('select');
   else if (ev.key === 'f' || ev.key === 'F') fit();
