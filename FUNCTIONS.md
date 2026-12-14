@@ -25,13 +25,13 @@ F1 Divide(member, n): Add new nodes on a member, any number: n − 1 nodes split
    2. Add the nodes BC1 … BC(n−1), numbered from the first-named end (B). BCi means each of them.
    3. Special value: n = 2 gives one node, BC1, the midpoint.
    Grasshopper: Divide Curve. Equilibrium: The new nodes are straight-through joints until they are connected or loaded.
-   Values used so far: n: 2 ×2, 8, ? ×2, 3
+   Values used so far: n: 2 ×2, 8, ? ×3, 3
 F2 AddNode(new: from node, direction, d | to ground): Add a node, placed from an existing node along the direction of its reaction force (or another named direction) at distance d, or down to the ground as a support. The Connect that follows gives it its members.
    1. Name the new node and where it starts from, e.g. AddNode(Bg: from B, −Z, to ground) or AddNode(B′: from B, −Z, d=?).
    2. A node on the ground is a support; its name is the node above it with g (Ag).
    3. Several nodes are separated by ;.
    Grasshopper: Point + Vector. Equilibrium: A free node carries nothing until Connect gives it members.
-   Values used so far: d: ? ×2 · h: ? ×2
+   Values used so far: d: ? ×3
 F3 Connect(path; path …): Add members between existing nodes. It closes a basic shape (^ → triangle), braces one (a rectangle along the bottom or with a diagonal), fans nodes out to one node, ties a loop, or joins new nodes and copies.
    1. Write each path as node names joined by -, e.g. A-BC1 or B-C.
    2. ring: a, b, c … closes the path back to its first node (a loop, as in Khudi Bari and Sendai).
@@ -59,14 +59,14 @@ F7 Merge(part: a=A, b=B): Put several subsystems together into one structure: pl
    3. Each pair becomes one node; loads and forces at it add up.
    4. The link from the part that stays in place is written base. Several parts come in on their own links.
    Grasshopper: Orient (2 points) + Combine & Clean. Equilibrium: Forces add at the merged nodes, and where two systems share nodes the signs can alternate.
-   Values used so far: A: A · KB6: ?: ? · ?: ? ×2 · T2: A1: A1 · A2: A2 · T1′: B: B · C: C, last · MA2: C: lens end B · MA2′: C: lens end C · KB7: ?: ? · SP4e: feet: wall corners · Bg: T · IG2: B: first · SP1b row: side: ? · SP1c row: side: ? · SP1c row′: side: ?
+   Values used so far: A: A · KB6: ?: ? · ?: ? ×2 · T2: A1: A1 · A2: A2 · T1′: B: B · C: C, B′ ×2, C′, last · MA2: C: lens end B · MA2′: C: lens end C · KB7: ?: ? · B: B′ · BCi: BCi′ · SP4e: feet: wall corners · Bg: T · IG2: B: first · SP1b row: side: ? · SP1c row: side: ? · SP1c row′: side: ?
 ### Parameter
 F8 Move(nodes, vector, d): Translate chosen nodes; the members attached to them follow. Making a member longer is Move of its end node along it; making a shape wider or flatter is Move of its nodes.
    1. Pick the nodes.
    2. Give the direction and distance (e.g. −X, d=?), or along a member (along AC, d=?).
    3. Several nodes with their own values are separated by ;.
    Grasshopper: Move. Equilibrium: Member directions change, so forces change and a sign can flip.
-   Values used so far: d: ? ×24 · d1: ? · d2: ?
+   Values used so far: d: ? ×25 · d1: ? · d2: ?
 F9 Rotate(part, axis, θ, gravity): Turn the diagram, or the part named first, about an axis by θ. After Duplicate it places copies around the axis.
    1. Pick what turns (default: everything), the axis and θ.
    2. Loads turn with the shape; write gravity when they stay vertical.
@@ -81,36 +81,40 @@ F11 Load(nodes, F, direction): Add or change a load at nodes. An extra load on o
    1. Pick the node(s), e.g. C or roof nodes.
    2. Write the size F = ? and the direction (−Z = down).
    Grasshopper: Vector (CEM load). Equilibrium: The form follows the loads: a funicular curve, a tilted column.
-   Values used so far: F: ? ×4
+   Values used so far: F: ? ×8, 0 ×2
 Materialize: from the last diagram to the built case (material, sections, joints). Not a geometric function.
-
-## HSBC Main Building, 1985
-P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
-HS1 = Divide(BC, n=2) → AddNode(BC1g: from BC1, −Z, to ground) → Connect(A-BC1-BC1g) on P2   # Umbrella
-      why: Divide BC at its midpoint BC1, add a support below it and connect the apex A through BC1 down to it: the mast.
-HS2 = Duplicate(n=2) → Move(X, d=?) on HS1   # Twin umbrellas
-      why: Two umbrellas side by side, sharing the corner between them.
-HS3 = AddNode(B′: from B, −Z, d=?; C′: from C, −Z, d=?) → Connect(B-B′; C-C′) on HS2   # Hung floors
-      why: Add a new node below each base corner, in the direction of its reaction, and connect it: the hangers that carry the floors.
-HS5 = Move(mast feet, −Z, to ground) on HS3   # Masts to ground
-      why: Make the masts longer, down to the ground: one full-height bay.
-HS6 = Duplicate(n=?) → Move(Z, d=?) on HS5   # Stacked tiers
-      why: Stack copies of the tier on the masts.
-HS7 = Duplicate(n=?) → Move(Y, d=?) → Connect(ties: zero force) on HS6   # Bays in depth
-      why: Copies of the stacked tiers side by side, joined by ties that carry no force (0): the building in depth.
-CASE = Materialize on HS7   # HSBC Main Building, 1985
 
 ## Millau Viaduct, 2004
 P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
 HS1 = Divide(BC, n=2) → AddNode(BC1g: from BC1, −Z, to ground) → Connect(A-BC1-BC1g) on P2   # Umbrella
       why: Divide BC at its midpoint BC1, add a support below it and connect the apex A through BC1 down to it: the mast.
-MI1 = Divide(BC, n=?) → Connect(A-BCi) on HS1   # Cable fan
-      why: Divide the deck BC and stay each deck node BCi from the mast top A: a cable fan. The same template as Stuttgart P3 → ST3a.
-MI2 = Move(mast top, +Z, d=?) on MI1   # Tall pylon
-      why: Make the pylon taller below the deck: a tall pier.
-MI3 = Duplicate(n=7) → Move(X, d=?) on MI2   # Seven pylons
-      why: Seven copies of the pylon along the deck.
+MI1a = Divide(BC, n=?; mast, n=?) → Connect(BCi-mast i) on HS1   # Stays in
+      why: Divide the deck and the mast and stay each deck node from a mast node, the outer ones highest: a cable fan. The loads are still at B and C, so the new stays carry nothing yet (0).
+MI1 = Load(BCi, F=?, −Z) on MI1a   # Cable fan
+      why: Load every deck node: each stay carries its part of the deck up to the mast.
+MI2 = Move(mast foot, −Z, d=?) on MI1   # Tall pylon
+      why: The mast foot moves down: the pylon gets longer below the deck — a tall pier.
+MI3 = Duplicate(n=7) → Move(X, d=?) → Merge(C=B′) on MI2   # Seven pylons
+      why: Seven copies of the pylon along the deck; each deck end lands on the next one (C = B′), so the deck is continuous.
 CASE = Materialize on MI3   # Millau Viaduct, 2004
+
+## HSBC Main Building, 1985
+P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
+HS1 = Divide(BC, n=2) → AddNode(BC1g: from BC1, −Z, to ground) → Connect(A-BC1-BC1g) on P2   # Umbrella
+      why: Divide BC at its midpoint BC1, add a support below it and connect the apex A through BC1 down to it: the mast.
+HS2 = Duplicate(n=2) → Move(X, d=?) → Merge(C=B′) on HS1   # Twin umbrellas
+      why: Two umbrellas side by side; the corner between them becomes one node (C = B′).
+HS3 = AddNode(Bh: from B, −Z, d=?; Ch: from C, −Z, d=?; C′h: from C′, −Z, d=?) → Connect(B-Bh; C-Ch; C′-C′h) on HS2   # Hung floors
+      why: Add a node below each base corner (B, the shared corner C = B′, and C′), in the direction of its reaction, and connect it: the hangers that carry the floors.
+HS5 = Move(mast feet, −Z, to ground) on HS3   # Masts to ground
+      why: Make the masts longer, down to the ground: one full-height bay.
+HS5b = Duplicate(hat truss, n=?) → Move(−Z, d=?) → Merge(masts) on HS5   # Hats on every tier
+      why: Copy the hat truss down to every tier; the copies share the masts. The hangers still run the full height.
+HS6 = Remove(hangers between tiers) on HS5b   # Stacked tiers
+      why: Cut the hangers at each tier: every tier now hangs from its own hat truss and carries only its own floors.
+HS7 = Duplicate(n=?) → Move(Y, d=?) → Connect(ties: zero force) on HS6   # Bays in depth
+      why: Copies of the stacked tiers side by side, joined by ties that carry no force (0): the building in depth.
+CASE = Materialize on HS7   # HSBC Main Building, 1985
 
 ## Serpentine Gallery Pavilion, 2002
 SP1 = Two-bar strut   # 2D prototype · signs: AB −, AC −
@@ -122,7 +126,9 @@ SP1c = Move(A, −X, d=?) on SP1   # Variant c (strut + tie)
       why: The apex A moves further, past the support B: the bars lie on one side, so one stays a strut (−) and the other becomes a tie (+).
 KB2 = Duplicate(P1, n=2) → Rotate(Z, θ=90°) → Merge(A=A) on P1   # Crossed triangles
       why: A copy of P1 turned 90° about the vertical axis through the apex, sharing the apex: two triangles crossed at 90°, four legs.
-SP4e = AddNode(Bg, Cg, B′g, C′g: from each corner, −Z, to ground) → Connect(B-Bg; C-Cg; B′-B′g; C′-C′g) on KB2   # Crossed frames
+SP4d = Move(A, −Z, d=?) on KB2   # Flat crossed frames
+      why: The apex comes down until the crossed frames are almost flat, so they fit within the depth of the roof.
+SP4e = AddNode(Bg, Cg, B′g, C′g: from each corner, −Z, to ground) → Connect(B-Bg; C-Cg; B′-B′g; C′-C′g) on SP4d   # Crossed frames
       why: The crossed triangles stand on four legs: add a ground node under each corner, in the direction of its reaction, and connect it. These are the roof frames; in SP5 their legs land on the wall corners.
 SP5 = Merge(SP4e: feet=wall corners) on SP4e   # Folded lattice box
       why: The crossed roof frames land with their feet on the corners of the four facades, which constrain them.
@@ -162,8 +168,10 @@ CASE = Materialize on KB8   # Khudi Bari, 2020
 
 ## Stuttgart Airport terminal, 1991
 P3 = Triangular V-strut   # 2D prototype · signs: AB −, AC −, BC +
-ST3 = Divide(AB, AC, n=2; BC, n=3) → Connect(AB1-BC1; AC1-BC2) on P3   # Y-branch tree
-      why: Divide each side at its midpoint and the top in three, then connect each side midpoint to the nearest top node: the midpoints become branch nodes, each fanning to two roof nodes — the Y-branch tree.
+ST3a = Divide(AB, AC, n=2; BC, n=3) → Connect(AB1-BC1; AC1-BC2) on P3   # Branches in
+      why: Divide each side at its midpoint and the top in three, then connect each side midpoint to the nearest top node. The loads are still at B and C, so the branches carry nothing yet (0).
+ST3 = Load(BC1, BC2, F=?, −Z) on ST3a   # Y-branch tree
+      why: Load the two new roof nodes: the side midpoints become branch nodes, each fanning to two roof nodes — the Y-branch tree.
 ST4 = Duplicate(ST3, n=2; top Vs, n=2) → Rotate(Z, θ=90°; branch axes, θ=90°) → Merge(trunk; branch nodes) on ST3   # Regular branches
       why: Rotate twice: a copy of ST3 turned 90° about the trunk and merged at it; then the same for the top V of each branch, turned 90° about the branch and merged at the branch node. A regular tree in 3D.
 ST5 = Load(roof nodes, F=?, −Z) on ST4   # Tree under a sloped roof
@@ -173,16 +181,18 @@ CASE = Materialize on ST5   # Stuttgart Airport terminal, 1991
 ## David S. Ingalls Rink, 1958
 P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
 SP1 = Two-bar strut   # 2D prototype · signs: AB −, AC −
-IG1 = AddNode(Bg: from B, −Z, h=?; Cg: from C, −Z, h=?) → Connect(B-Bg; C-Cg) on P2   # Tent on legs
+IG1 = AddNode(Bg: from B, −Z, to ground; Cg: from C, −Z, to ground) → Connect(B-Bg; C-Cg) on P2   # Tent on legs
       why: Add a support below each base corner, in the direction of its reaction, and connect it: the tent stands on two legs.
 P1 = Connect(B-C) on SP1   # Triangular arch · signs: AB −, AC −, BC +
       why: Close the ^ with a member between its feet: the two struts push their supports outward, so B–C is a tie (+) — the triangular arch P1.
 IG2 = Duplicate(n=?) → Move(Y, d=?) on IG1   # Frames along the spine
       why: Copies of the frame along the spine, evenly spaced (an array).
-T3 = Divide(BC, n=?) → Connect(BCi-arch) on P1   # Arch-cable tied arch
-      why: Divide the tie BC and connect each new node up to the arch with a hanger; the sides take the funicular shape of the hung loads — the tied arch. The same template as P4 → MA3, its mirror twin.
-IG3 = Duplicate(T3, n=2) → Flip(XY, loads) on T3   # Lens of two arches
-      why: A mirrored copy below the middle line, with its loads mirrored too: the loads push down on the upper arch and up on the lower one, so both arches are in compression, with hangers between them — the lens.
+T3a = Divide(BC, n=?) → Connect(BCi-arch) on P1   # Hangers in
+      why: Divide the tie BC and connect each new node up to the arch with a hanger. The load is still at A, so the hangers carry nothing yet (0).
+T3 = Load(BCi, F=?, −Z; A, F=0) on T3a   # Arch-cable tied arch
+      why: The load moves from the apex to the hanger nodes: the hangers carry it up and the sides take the funicular shape of the hung loads — the tied arch. the same template as P4 → MA3a → MA3, its mirror twin.
+IG3 = Duplicate(T3, n=2) → Flip(XY, loads) → Merge(B=B′, C=C′; BCi=BCi′) on T3   # Lens of two arches
+      why: A mirrored copy below the middle line, with its loads mirrored too: the loads push down on the upper arch and up on the lower one, so both arches are in compression, with hangers between them — the lens. The ends and the tie nodes of the copy merge with the original’s, so the hangers run through from arch to arch.
 IG4 = Rotate(arches, X, θ=±?) on IG3   # Arches turned apart
       why: Turn the two arches apart about the long axis, as Khudi Bari leans its two frames apart.
 IG5 = IG4 (base)   # Arches on frames
@@ -202,7 +212,7 @@ T2 = Split(A, k=2) → Move(A′, −X, d=?; A″, +X, d=?) → Connect(A′-A�
       why: Truncate by splitting: the apex A becomes two nodes that move apart along the sides and are joined by a short member. The apex load is shared by the two new nodes.
 T1 = Split(A, k=2) → Move(A′, −X, d=?; A″, +X, d=?) → Connect(A′-A″) on P1   # Arch-cable trapezoid
       why: Truncate by splitting: the apex A becomes two nodes that move apart along the sides and are joined by a short member. The apex load is shared by the two new nodes.
-SM1 = Duplicate(T1, n=2) → Move(Z, d=?) on T1   # 2D column
+SM1 = Duplicate(T1, n=2) → Move(Z, d=?) → base on T1   # 2D column
       why: Two copies of T1, one above the other: they stay in place (base) with T2 between them.
 SM1 += Merge(T2: A1=A1, A2=A2; T1′: B=B, C=C) on T2
       why: Stack T2 on T1 at the waist (their narrow chords A1A2 become one), then a copy T1′ on T2 at the wide level (B, C): struts at the waists, ties at the wide levels.
@@ -211,15 +221,17 @@ SM2 = Duplicate(n=6) → Rotate(Z, θ=60°) on SM1   # Hexagonal column
 SM3 = Remove(cross ties) → Connect(ring: each level) on SM2   # Ringed tube
       why: Take out the ties that cross the column and tie the outer nodes of every level in a hexagonal loop: a hollow tube.
 SM4 = Duplicate(n=13) → Move(plan, d=?) on SM3   # Several tubes
-      why: Copies of the tube at their plan positions, each with its own size and tilt.
+      why: Copies of the tube at their plan positions.
 CASE = Materialize on SM4   # Sendai Mediatheque, 2001
 
 ## Sofiero Footbridge, 2018
 V1 = Two-bar hanger   # 2D prototype · signs: AB +, AC +
 P4 = Connect(B-C) on V1   # Triangular cable · signs: AB +, AC +, BC −
       why: Close the v with a member between its tops: the two hangers pull inward, so B–C is a strut (−) — the triangular cable P4.
-MA3 = Divide(BC, n=8) → Connect(BCi-cable) on P4   # Beam string
-      why: Divide the top strut BC into eight; the seven nodes BCi carry the loads. Posts from each BCi down to the cable, which takes its funicular (parabolic) shape.
+MA3a = Divide(BC, n=8) → Connect(BCi-cable) on P4   # Posts in
+      why: Divide the top strut BC into eight and connect a post from each node BCi down to the cable. The load is still at A, so the posts carry nothing yet (0).
+MA3 = Load(BCi, F=?, −Z; A, F=0) on MA3a   # Beam string
+      why: The load moves from the tip A to the seven nodes BCi: the posts carry it down and the cable takes their funicular (parabolic) shape — the beam string.
 SO2 = Rotate(Y, θ=?; gravity) on MA3   # Sloped beam string
       why: Tilt the beam string to follow the slope while the loads stay vertical.
 SO3 = Split(BCi, k=2) → Move(BCi′, −Y, d=?; BCi″, +Y, d=?) → Connect(BCi′-BCi″) on SO2   # Truss in 3D · signs: top chords −, Vs −, cross members +, cable +
@@ -235,8 +247,10 @@ P4 = Connect(B-C) on V1   # Triangular cable · signs: AB +, AC +, BC −
       why: Close the v with a member between its tops: the two hangers pull inward, so B–C is a strut (−) — the triangular cable P4.
 MA2 = Load(C, F=?, −Z) on MA1   # Tilted Y-column
       why: An extra vertical load at the top corner C (F is a sample value). The column is no longer symmetric, so it tilts.
-MA3 = Divide(BC, n=8) → Connect(BCi-cable) on P4   # Beam string
-      why: Divide the top strut BC into eight; the seven nodes BCi carry the loads. Posts from each BCi down to the cable, which takes its funicular (parabolic) shape.
+MA3a = Divide(BC, n=8) → Connect(BCi-cable) on P4   # Posts in
+      why: Divide the top strut BC into eight and connect a post from each node BCi down to the cable. The load is still at A, so the posts carry nothing yet (0).
+MA3 = Load(BCi, F=?, −Z; A, F=0) on MA3a   # Beam string
+      why: The load moves from the tip A to the seven nodes BCi: the posts carry it down and the cable takes their funicular (parabolic) shape — the beam string.
 MA4 = Move(middle post foot, −Z, d=?) on MA3   # Lens truss
       why: Make the middle post longer by moving its foot down: the top chord rises to a ridge, and cable and middle post are in tension.
 MA5 = MA4 (base)   # Lens on Y-columns
