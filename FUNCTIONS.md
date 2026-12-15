@@ -4,7 +4,8 @@ Every transformation link in `knowledge-graph.json` is written as calls to a sma
 
 - **Eleven functions in three kinds.** *Collective way* (Divide, AddNode, Connect, Remove, Split, Duplicate, Merge) decides what connects to what; *parameter* (Move, Rotate, Flip) decides where the nodes are; *force* (Load) puts loads in.
 - **No CEM step.** Every circle is a state in equilibrium, checked by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are results written on the circle.
-- **One function per link**, or one collective-way change of up to three functions in order: Divide → Connect; Connect alone; Split → Move → Connect or Merge; AddNode → Connect, or Divide → AddNode → Connect (every support: `AddNode(Xg: from X, −Z, to ground) → Connect(X-Xg)`); Remove → Connect or Merge; Duplicate → Move, Rotate or Flip → Connect or Merge. A new Load may come first when it is the reason for the change (Load → AddNode → Connect). One call can act on several objects, separated by `;`.
+- **Five types of collective way**, each a fixed chain (only the nodes and values change): 1 *Subdivide* (Divide → Connect, or Connect alone), 2 *Extend* ((Load or Divide →) AddNode → Connect), 3 *Open* (Split or Divide → Move → Connect), 4 *Reconnect* (Remove → Connect or Merge), 5 *Combine* (Duplicate → Move, Rotate or Flip → Connect or Merge).
+- **One function per link**, or one collective-way change of up to three functions in order: Divide → Connect; Connect alone; Split → Move → Connect; Divide → Move → Connect; AddNode → Connect, or Divide → AddNode → Connect (every support: `AddNode(Xg: from X, −Z, to ground) → Connect(X-Xg)`); Remove → Connect or Merge; Duplicate → Move, Rotate or Flip → Connect or Merge. A new Load may come first when it is the reason for the change (Load → AddNode → Connect). One call can act on several objects, separated by `;`.
 - **Same template:** the same function with the same parameter names, so equal templates show the family across cases.
 - `?` is a value still to fill; `≈` is a measured value. `[intent: type]` marks a step chosen for an architectural reason.
 - `on` names the circles a step starts from; `+=` means a circle has a second incoming link. Where parts join, the part that stays in place says `base`; every other part comes in with Merge. Each step has a `why:` line: what it does in that case.
@@ -16,16 +17,16 @@ Every transformation link in `knowledge-graph.json` is written as calls to a sma
 
 Axes and node names: X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. Node names are fixed from the prototypes and kept through every step: apex or tip A, supports or base corners B (left) and C (right). Members are named by their end nodes (AB, AC, BC). Divide numbers its nodes from the first-named end (BC1, BC2 …; BCi = each of them); copies get primes (A′, A″); a ground node takes the name of the node above it with g (Ag).
 
-How a link is written: 1. Three kinds of function. Collective way decides what connects to what; parameter decides where the nodes are; force puts loads in. 2. Every circle is a state in equilibrium, checked by CEM. Signs (+ tension, − compression) and curved shapes are CEM results, written on the circle; they are not a step. 3. A collective-way change is one link made of up to three basic functions in order: Divide → Connect (divide and connect between a top and a bottom, or fan out to one node); Connect alone (close or brace a basic shape); Split → Move → Connect or Merge (split a node and join, or land a member's end on the new node); AddNode → Connect, or Divide → AddNode → Connect (a new node from the reaction direction, e.g. every support); Remove → Connect or Merge (take members out and tie or join in a new way, e.g. a ring); Duplicate → Move, Rotate or Flip, then Connect or Merge (copies in 3D). A new Load may come first in such a link when it is the reason for the change (Load → AddNode → Connect). Every other link has one function. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Move(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric collective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Where parts join, the link from the part that stays in place says base (or one function done to it); every other part comes in with Merge. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline.
+How a link is written: 1. Three kinds of function. Collective way decides what connects to what; parameter decides where the nodes are; force puts loads in. 2. Every circle is a state in equilibrium, checked by CEM. Signs (+ tension, − compression) and curved shapes are CEM results, written on the circle; they are not a step. 3. There are five types of collective way: 1 Subdivide (Divide → Connect, or Connect alone), 2 Extend ((Load or Divide →) AddNode → Connect), 3 Open (Split or Divide → Move → Connect), 4 Reconnect (Remove → Connect or Merge), 5 Combine (Duplicate → Move, Rotate or Flip → Connect or Merge). A collective-way change is one link made of up to three basic functions in order: Divide → Connect (divide and connect between a top and a bottom, or fan out to one node); Connect alone (close or brace a basic shape); Split → Move → Connect (split a node, move the copies apart and join them, e.g. cut an apex off); Divide → Move → Connect (a new node on a member moves out, with what hangs from it, and is joined, e.g. a tie moved under the roof); AddNode → Connect, or Divide → AddNode → Connect (a new node from the reaction direction, e.g. every support); Remove → Connect or Merge (take members out and tie or join in a new way, e.g. a ring); Duplicate → Move, Rotate or Flip, then Connect or Merge (copies in 3D). A new Load may come first in such a link when it is the reason for the change (Load → AddNode → Connect). Every other link has one function. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Move(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric collective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Where parts join, the link from the part that stays in place says base (or one function done to it); every other part comes in with Merge. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline.
 
 ## Functions
 ### Collective way
-F1 Divide(member, n): Add new nodes on a member, any number: n − 1 nodes split it into n parts. The first step of most collective-way changes: the new nodes are then connected or loaded.
+F1 Divide(member, n): Add new nodes on a member, any number: n − 1 nodes split it into n parts. The first step of most collective-way changes: the new nodes are then connected, moved or loaded.
    1. Pick the member by its end nodes, e.g. BC (or AB, AC for two at once).
    2. Add the nodes BC1 … BC(n−1), numbered from the first-named end (B). BCi means each of them.
    3. Special value: n = 2 gives one node, BC1, the midpoint.
    Grasshopper: Divide Curve. Equilibrium: The new nodes are straight-through joints until they are connected or loaded.
-   Values used so far: n: 2 ×2, 8, ? ×3, 3
+   Values used so far: n: 2 ×3, 8, ? ×3, 3
 F2 AddNode(new: from node, direction, d | to ground): Add a node, placed from an existing node along the direction of its reaction force (or another named direction) at distance d, or down to the ground as a support. The Connect that follows gives it its members.
    1. Name the new node and where it starts from, e.g. AddNode(Bg: from B, −Z, to ground) or AddNode(B′: from B, −Z, d=?).
    2. A node on the ground is a support; its name is the node above it with g (Ag).
@@ -46,7 +47,7 @@ F5 Split(node, k): Turn one node into k nodes at the same place, so they can mov
    2. Say which members each copy keeps: a member goes with one copy, or is copied to each. The note of the link says it for that case.
    3. The Move that follows says where each copy goes; a Connect after it joins them (P1 → T1: the top becomes a short member).
    Grasshopper: Duplicate point. Equilibrium: The copies no longer pass force between them until a member joins them or each has its own support.
-   Values used so far: k: 2 ×5
+   Values used so far: k: 2 ×4
 F6 Duplicate(part, n): Make copies of a part (or of the whole diagram), n in all with the original. The parameter function after it places them: Move for a row (an array), Rotate for copies around an axis, Flip for a mirror image.
    1. Name the part (default: everything) and n.
    2. The copies get primes: A′, A″ … for the nodes of each copy.
@@ -59,14 +60,14 @@ F7 Merge(part: a=A, b=B): Put several subsystems together into one structure: pl
    3. Each pair becomes one node; loads and forces at it add up.
    4. The link from the part that stays in place is written base. Several parts come in on their own links.
    Grasshopper: Orient (2 points) + Combine & Clean. Equilibrium: Forces add at the merged nodes, and where two systems share nodes the signs can alternate.
-   Values used so far: A: A · KB6: ?: ? · ?: ? ×2 · T2: A1: A1 · A2: A2 · T1′: B: B · C: C, B′ ×2, C′, last · MA2: C: lens end B · MA2′: C: lens end C · KB7: ?: ? · B: B′ · BCi: BCi′ · SP4e: feet: wall corners · Bg: T · IG2: B: first · SP1b row: side: ? · SP1c row: side: ? · SP1c row′: side: ?
+   Values used so far: A: A · KB6: ?: ? · ?: ? ×2 · T2: A1: A1 · A2: A2 · T1′: B: B · C: C, B′ ×2, C′, last · MA2: C: lens end B · MA2′: C: lens end C · KB7: ?: ? · B: B′ · BCi: BCi′ · SP4e: feet: wall corners · IG2: B: first · SP1b row: side: ? · SP1c row: side: ? · SP1c row′: side: ?
 ### Parameter
 F8 Move(nodes, vector, d): Translate chosen nodes; the members attached to them follow. Making a member longer is Move of its end node along it; making a shape wider or flatter is Move of its nodes.
    1. Pick the nodes.
    2. Give the direction and distance (e.g. −X, d=?), or along a member (along AC, d=?).
    3. Several nodes with their own values are separated by ;.
    Grasshopper: Move. Equilibrium: Member directions change, so forces change and a sign can flip.
-   Values used so far: d: ? ×25 · d1: ? · d2: ?
+   Values used so far: d: ? ×26 · d1: ? · d2: ?
 F9 Rotate(part, axis, θ, gravity): Turn the diagram, or the part named first, about an axis by θ. After Duplicate it places copies around the axis.
    1. Pick what turns (default: everything), the axis and θ.
    2. Loads turn with the shape; write gravity when they stay vertical.
@@ -110,8 +111,10 @@ HS5 = Move(mast feet, −Z, to ground) on HS3   # Masts to ground
       why: Make the masts longer, down to the ground: one full-height bay.
 HS5b = Duplicate(hat truss, n=?) → Move(−Z, d=?) → Merge(masts) on HS5   # Hats on every tier
       why: Copy the hat truss down to every tier; the copies share the masts. The hangers still run the full height.
-HS6 = Remove(hangers between tiers) on HS5b   # Stacked tiers
+HS5c = Remove(hangers between tiers) on HS5b   # Separate tiers
       why: Cut the hangers at each tier: every tier now hangs from its own hat truss and carries only its own floors.
+HS6 = Move(hat apexes, +Z, d=?) on HS5c   # Stacked tiers
+      why: Raise the apex of every hat truss: a taller hat is steeper, so its members carry the hung floors with less force.
 HS7 = Duplicate(n=?) → Move(Y, d=?) → Connect(ties: zero force) on HS6   # Bays in depth
       why: Copies of the stacked tiers side by side, joined by ties that carry no force (0): the building in depth.
 CASE = Materialize on HS7   # HSBC Main Building, 1985
@@ -129,7 +132,7 @@ KB2 = Duplicate(P1, n=2) → Rotate(Z, θ=90°) → Merge(A=A) on P1   # Crossed
 SP4d = Move(A, −Z, d=?) on KB2   # Flat crossed frames
       why: The apex comes down until the crossed frames are almost flat, so they fit within the depth of the roof.
 SP4e = AddNode(Bg, Cg, B′g, C′g: from each corner, −Z, to ground) → Connect(B-Bg; C-Cg; B′-B′g; C′-C′g) on SP4d   # Crossed frames
-      why: The crossed triangles stand on four legs: add a ground node under each corner, in the direction of its reaction, and connect it. These are the roof frames; in SP5 their legs land on the wall corners.
+      why: The crossed frames stand on four legs: add a ground node under each corner, in the direction of its reaction, and connect it. These are the roof frames; in SP5 their legs land on the wall corners.
 SP5 = Merge(SP4e: feet=wall corners) on SP4e   # Folded lattice box
       why: The crossed roof frames land with their feet on the corners of the four facades, which constrain them.
 SP5 += Duplicate(n=?) → Move(X, d<w) → Merge(SP1b row: side=?) on SP1b
@@ -271,8 +274,8 @@ WI2a = Move(C, +X, d=?) [intent: use] on WI2   # Long arm [intent]
       why: Asymmetry first, in the section: the arm towards C becomes long so people waiting stay under the roof. The short side B now lifts.
 WI2b = Load(C, F=?, −Z) → AddNode(Bg: from B, −Z, to ground) → Connect(B-Bg) on WI2a   # Tied down at B
       why: The bigger load at the end of the long arm comes first: it is why B lifts. Add a ground node under B, in the direction of its reaction, and connect it: B is tied straight down.
-WI2c = Split(A1, k=2) → Move(T, −X, d=?) → Merge(Bg=T) [intent: use] on WI2b   # Tied down at T [intent]
-      why: Intent, not structure: a post at the edge is in the way of people waiting. Split A1 and move the copy T towards B, under the roof; T keeps a copy of A1’s post to the ground. Merge the tie’s foot Bg onto T: B–Bg becomes B–T.
+WI2c = Divide(B-Bg, n=2) → Move(T, Bg: +X, d=?) → Connect(T-A1) [intent: use] on WI2b   # Tied down at T [intent]
+      why: Intent, not structure: a post at the edge is in the way of people waiting. Divide B’s tie at its midpoint T, move T and the tie’s ground node Bg to the right (+X) together, under the roof, and join T to A1. The tie now runs B–T–Bg and lands under the roof.
 WI5 = Duplicate(n=2) → Move(Y, d=?) → Connect(B-B′, C-C′, A1-A1′, A2-A2′) on WI2c   # Joined frames
       why: Two copies of the section along the roof, joined node to node: the frames work together.
 CASE = Materialize on WI5   # Winterthur station square roof, 2013
