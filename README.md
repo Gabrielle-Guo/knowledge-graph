@@ -1,5 +1,8 @@
 # Equilibrium Prototype Knowledge Graph
 
+> **This repository is no longer updated.** The knowledge graph now lives at **[Gabrielle-Guo/knowledge-graph2](https://github.com/Gabrielle-Guo/knowledge-graph2)** (page: https://gabrielle-guo.github.io/knowledge-graph2/knowledge-graph.html). See its `CHANGELOG.md` for every change.
+
+
 An editable version of the knowledge graph from RGC proposal 27628327, *Form-Finding Based on Equilibrium Prototypes*. It is drawn in the notation of the proposal's Figure 3:
 
 - **Arch-cable** is the core prototype, and **Triangular Arch** and **Triangular Cable** are the original prototypes that combine into it.
